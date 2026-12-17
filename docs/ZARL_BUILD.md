@@ -44,9 +44,9 @@ saved setting. A repeated GPU failure arms recovery again.
 ## Reusing shaders and pipelines on Windows
 
 At startup, ZARL CITY checks the configured cache for shader and pipeline files.
-If the default location is empty or has only one kind of entry, the launcher
-checks the previous VODKA settings, roaming cache and common portable install
-folders. A cache with both types is preferred. An explicitly selected custom
+For the default location, the launcher also checks previous VODKA settings,
+the roaming cache and common portable install folders. It prefers caches with
+both types and samples filenames to estimate which has more entries. A custom
 location stays selected. The launcher uses one directory in place and does
 not merge, move or clear caches.
 
@@ -55,6 +55,17 @@ Choose **Use cache** during initial setup, or **Play** on an existing install.
 checks individual shader keys, file integrity and driver acceptance on use.
 A new GPU, driver or graphics configuration can still require compilation.
 **Prepare & play** remains available for an optional complete scan.
+
+Starting with 0.7.8, detecting a cache enables **Lazy Pipeline Compilation**
+once. Play still prepares essential pipelines and defers other graphics work
+until needed. This can cause a hitch on first use. Turn the setting off if
+you prefer a full warm-up.
+
+**Pipeline queue** starts at zero for each batch. The counters below it cover
+the whole session. **Loaded** counts accepted pipeline blobs, **Skipped**
+counts work avoided and **Built without cache** counts pipelines created
+without a usable blob. If the last number keeps climbing on repeat launches,
+use **Copy diagnostics** after Play to capture the latest cache statistics.
 
 If the cache is in an unusual location, select the parent of `shaders` and
 `pipelines` under **Settings → Folders → Shader Cache Directory**.

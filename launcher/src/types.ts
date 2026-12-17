@@ -117,6 +117,7 @@ export interface PlatformFacts {
 export interface Config {
   linux?: LinuxOptions
   rememberWindowState: boolean
+  cacheStartupApplied?: boolean
   paths: Paths
   launch: LaunchOptions
   theme: Theme

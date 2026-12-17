@@ -114,6 +114,8 @@ impl<'a> LogEvent<'a> {
 pub(crate) struct History {
     lines: [VecDeque<String>; 3],
     crash: Option<Crash>,
+    // Retain the last Play checkpoint even if subsequent logging fills the tail.
+    cache_checkpoint: Option<String>,
 }
 
 impl History {
@@ -136,6 +138,20 @@ impl History {
             } else {
                 &line.text
             };
+            if line.source == "launcher" && text.starts_with("Play • ") {
+                self.cache_checkpoint = None;
+            } else if text.contains(" cache reuse") && text.contains("pipelines: ") {
+                let values = text.split_ascii_whitespace().filter_map(|part| {
+                    let (key, raw) = part.split_once('=')?;
+                    if !matches!(key, "shader_hits" | "shader_misses" | "shader_store_failures"
+                        | "loaded_with_blob" | "made_without" | "no_entry" | "damaged"
+                        | "refused" | "write_failed" | "not_kept_no_room") { return None; }
+                    Some(format!("{key}={}", raw.parse::<u64>().ok()?))
+                }).take(10).collect::<Vec<_>>();
+                if !values.is_empty() {
+                    self.cache_checkpoint = Some(values.join(" "));
+                }
+            }
             lines.push_back(format!("[{}] {text}", line.source));
         }
     }
@@ -302,6 +318,9 @@ fn report(
         "Last Play failure (current session): {}",
         crash.map(|c| scrub.line(&c)).as_deref().unwrap_or("none")
     );
+    if let Some(stats) = &history.cache_checkpoint {
+        let _ = writeln!(text, "Last pipeline cache checkpoint: {stats}");
+    }
     history.append_logs(&mut text, &scrub, count);
     text.truncate(text.floor_char_boundary(REPORT_BYTES));
     text

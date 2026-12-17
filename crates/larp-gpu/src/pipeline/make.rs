@@ -2213,7 +2213,7 @@ fn finished() {
     }
 }
 
-/// `LARP_HIDE_PIPELINE_BANNER`: hides the top-of-screen "Compiling pipelines"
+/// `LARP_HIDE_PIPELINE_BANNER`: hides the top-of-screen "Pipeline queue"
 /// progress banner while keeping startup holding and background compilation intact.
 fn hide_pipeline_banner() -> bool {
     static HIDE: OnceLock<bool> = OnceLock::new();
@@ -2387,7 +2387,16 @@ fn progress() {
     }
 }
 
-/// The progress panel: the count, and a bar under it.
+/// Queue progress resets between title batches. Cache outcomes are cumulative
+/// driver calls and warm skips, not a partition of the current batch.
+fn cache_rows(loaded: u64, skipped: u64, built: u64) -> [String; 2] {
+    [
+        format!("Loaded {loaded}   Skipped {skipped}"),
+        format!("Built without cache {built}"),
+    ]
+}
+
+/// The progress panel: batch progress followed by session totals.
 fn progress_panel(made: u64, of: u64, pressure: Option<Pressure>) -> crate::overlay::Panel {
     use crate::overlay::{Band, Panel, Row, Span, Tone};
     const COLUMNS: u16 = 40;
@@ -2399,7 +2408,7 @@ fn progress_panel(made: u64, of: u64, pressure: Option<Pressure>) -> crate::over
             Row {
                 band: Band::Plain,
                 spans: vec![
-                    Span { column: 0, text: "Compiling pipelines".into(), tone: Tone::Text },
+                    Span { column: 0, text: "Pipeline queue".into(), tone: Tone::Text },
                     Span { column: COLUMNS - count.len() as u16, text: count, tone: Tone::Value },
                 ],
             },
@@ -2409,6 +2418,16 @@ fn progress_panel(made: u64, of: u64, pressure: Option<Pressure>) -> crate::over
             },
         ],
     };
+    for text in cache_rows(
+        super::blobs::LOADED.load(Ordering::Relaxed),
+        super::blobs::PASSED_OVER.load(Ordering::Relaxed),
+        super::blobs::MADE.load(Ordering::Relaxed),
+    ) {
+        panel.rows.push(Row {
+            band: Band::Plain,
+            spans: vec![Span { column: 0, text, tone: Tone::Value }],
+        });
+    }
     if let Some(Pressure { resource, slots }) = pressure {
         let resource = match resource {
             super::MemoryLimit::Commit => "Windows commit",
@@ -4704,6 +4723,16 @@ mod tests {
     }
 
     #[test]
+    fn cached_work_is_not_reported_as_compilation() {
+        let rows = cache_rows(17000, 42000, 0);
+        assert_eq!(rows[0], "Loaded 17000   Skipped 42000");
+        assert_eq!(rows[1], "Built without cache 0");
+        let panel = progress_panel(0, 42000, None);
+        assert_eq!(panel.rows[0].spans[0].text, "Pipeline queue");
+        assert!(rows.iter().all(|line| line.len() <= usize::from(panel.columns)));
+    }
+
+    #[test]
     fn progress_tracks_memory_pressure_even_when_counts_are_unchanged() {
         let mut queue = Queue::new();
         let p = Arc::new(Pending::new(Vec::new(), None));
@@ -4716,13 +4745,13 @@ mod tests {
         ] {
             assert!(queue.pause_for_memory(2, || Some((commit << 20, phys << 20))));
             let panel = progress_panel(17, 42, queue.pressure(8));
-            assert_eq!(panel.rows[2].spans[0].text, message);
+            assert_eq!(panel.rows[4].spans[0].text, message);
             assert!(message.len() <= usize::from(panel.columns));
             assert_eq!(queue.pressure(1), None);
         }
         assert_eq!(queue.pressure(2), None);
         assert!(!queue.pause_for_memory(2, || Some((3 * GIB, 3 * GIB))));
-        assert_eq!(progress_panel(17, 42, queue.pressure(8)).rows.len(), 2);
+        assert_eq!(progress_panel(17, 42, queue.pressure(8)).rows.len(), 4);
         assert!(queue.pause_for_memory(2, || Some((GIB, GIB))));
         assert!(queue.pop(0).is_some());
         assert_eq!(queue.pressure(8), None);

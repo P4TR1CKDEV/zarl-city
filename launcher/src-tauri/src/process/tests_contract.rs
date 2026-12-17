@@ -102,6 +102,22 @@ fn action(config: &Config, root: &Path, kind: Kind, translate: bool) -> Command 
 }
 
 #[test]
+fn play_reuses_configured_cache_with_selective_startup() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let config = fixture(root);
+    let dir = config.paths.cache_dir.join("pipelines/blobs/bc");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("a".repeat(30)), format!("VICBLOB1{}", "x".repeat(64))).unwrap();
+    config.save(root).unwrap();
+    let loaded = Config::load(root).unwrap();
+    let child = action(&loaded, root, Kind::Play, false);
+    let vars = child.get_envs().collect::<BTreeMap<_, _>>();
+    assert_eq!(vars[std::ffi::OsStr::new("LARP_LAZY_PIPELINES")], Some(std::ffi::OsStr::new("1")));
+    assert_eq!(vars[std::ffi::OsStr::new("LARP_CACHE_DIR")], Some(config.paths.cache_dir.as_os_str()));
+}
+
+#[test]
 fn default_play_command() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();

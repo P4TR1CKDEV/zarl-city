@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.8 - Selective pipeline startup and in-game cache counters
+
+- Play enables Lazy Pipeline Compilation once when the launcher finds an existing cache. You can turn it off again for a full warm-up.
+- Automatic discovery compares samples from matching cache types so a small new default cache is less likely to hide a larger prepared cache.
+- The in-game queue separates pipelines loaded from cache, work skipped and pipelines built without cache. Copy diagnostics includes the latest available cache counts.
+
 ## 0.7.7 - Automatic shader and pipeline cache discovery
 
 - The Windows launcher looks for existing VODKA cache directories when the default cache is empty or incomplete. Custom paths stay selected.

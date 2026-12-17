@@ -204,6 +204,8 @@ pub struct Config {
     pub language: String,
     #[serde(rename = "rememberWindowState")]
     pub remember_window_state: bool,
+    #[serde(rename = "cacheStartupApplied", skip_serializing_if = "std::ops::Not::not")]
+    pub cache_startup_applied: bool,
 }
 
 impl Default for Config {
@@ -216,6 +218,7 @@ impl Default for Config {
             theme: Theme::default(),
             language: default_language(),
             remember_window_state: true,
+            cache_startup_applied: false,
         }
     }
 }
@@ -260,7 +263,7 @@ impl Config {
                 let mut dirty = crate::platform::migrate_core(&mut config.paths, beside.as_deref()) || imported;
                 #[cfg(windows)]
                 {
-                    dirty |= crate::cache_discovery::discover(&mut config.paths, base);
+                    dirty |= crate::cache_discovery::configure(&mut config, base);
                 }
                 let workers = config.launch.subrender_workers;
                 if workers != 0 && !(5..=8).contains(&workers) {
@@ -288,7 +291,7 @@ impl Config {
                 crate::platform::ready(base)?;
                 let mut initial = Self::initial(base);
                 #[cfg(windows)]
-                crate::cache_discovery::discover(&mut initial.paths, base);
+                crate::cache_discovery::configure(&mut initial, base);
                 Ok(initial)
             },
         }

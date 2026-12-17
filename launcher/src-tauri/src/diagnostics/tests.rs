@@ -297,3 +297,17 @@ fn source_tails_are_bounded_independent_and_chronological() {
             .contains("omitted")
     );
 }
+
+#[test]
+fn cache_checkpoint_keeps_only_counts_and_resets_on_play() {
+    let mut history = History::default();
+    let mut record = |source, text: &str| {
+        let line = Line { source, text: text.into() };
+        history.record(&[LogEvent::new(&line, Kind::Play, false)], None);
+        history.cache_checkpoint.clone()
+    };
+    record("stderr", "pipelines: startup cache reuse loaded_with_blob=80 made_without=3 refused=1 private=secret damaged=bad");
+    for _ in 0..MAX_LINES { record("stderr", "unrelated"); }
+    assert_eq!(record("stdout", "more").as_deref(), Some("loaded_with_blob=80 made_without=3 refused=1"));
+    assert_eq!(record("launcher", "Play • zarl.exe"), None);
+}
