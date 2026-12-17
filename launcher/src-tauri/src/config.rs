@@ -258,6 +258,10 @@ impl Config {
                     .ok()
                     .and_then(|exe| exe.parent().map(Path::to_owned));
                 let mut dirty = crate::platform::migrate_core(&mut config.paths, beside.as_deref()) || imported;
+                #[cfg(windows)]
+                {
+                    dirty |= crate::cache_discovery::discover(&mut config.paths, base);
+                }
                 let workers = config.launch.subrender_workers;
                 if workers != 0 && !(5..=8).contains(&workers) {
                     config.launch.subrender_workers = workers.clamp(5, 8);
@@ -282,7 +286,10 @@ impl Config {
             }
             None => {
                 crate::platform::ready(base)?;
-                Ok(Self::initial(base))
+                let mut initial = Self::initial(base);
+                #[cfg(windows)]
+                crate::cache_discovery::discover(&mut initial.paths, base);
+                Ok(initial)
             },
         }
     }

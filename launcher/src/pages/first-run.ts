@@ -5,7 +5,7 @@ import { icons } from '../controls'
 import { renderNoticeActions, setNotice } from '../feedback'
 import { t } from '../i18n'
 import { saveConfig } from '../persistence'
-import { shadersReady } from '../preparation'
+import { hasExistingCache, shadersReady } from '../preparation'
 import { el, isBusyProcess, tx } from '../render'
 import { state } from '../state'
 import { esc } from '../ui'
@@ -196,10 +196,12 @@ function shaderStep(): string {
     const failure = refineFailureNotice(process)
     detail = `<div id="setup-shader-recovery">${errorLine(failure.text)}${renderNoticeActions(failure.actions)}</div>`
   } else if (prepared) detail = ''
-  const later = !prepared && !process?.active
+  const reuse = !issue && !prepared && !process && !prepareError && hasExistingCache()
+  if (reuse) detail = `<small>${tx('Compatible entries will be reused. Missing shaders and pipelines compile as needed.')}</small>`
+  const later = !prepared && !process?.active && !reuse
   const actions = current ? `
     <button type="button" class="btn sm${later ? ' ghost' : ' primary'}" id="setup-finish" data-onboard="finish"${setupBlocked('finish') ? ' disabled' : ''}>
-      ${later ? tx('Later') : tx('Finish setup')}
+      ${reuse ? tx('Use cache') : later ? tx('Later') : tx('Finish setup')}
     </button>
     ${later ? `<button type="button" class="btn sm primary" id="setup-prepare" data-onboard="prepare" data-process="shaders"${setupBlocked('prepare') ? ' disabled' : ''}>
       ${icons.shaders}${tx('Prepare')}

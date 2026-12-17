@@ -6,6 +6,9 @@ export default {
   "Set up ZARL CITY": "ZARL CITY'yı kur",
   "ZARL CITY backs up your saves before every import or update.": "ZARL CITY her içe aktarma veya güncelleme öncesinde kayıtlarınızı yedekler.",
 
+  "Cache detected": "Önbellek bulundu",
+  "Use cache": "Önbelleği kullan",
+  "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "Uyumlu kayıtlar yeniden kullanılacak. Eksik gölgelendiriciler ve işlem hatları gerektiğinde derlenecek.",
   "Graphite": "Grafit",
   "Charcoal and ice blue": "Antrasit ve buz mavisi",
   "Utilities": "Araçlar",

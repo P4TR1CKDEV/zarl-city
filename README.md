@@ -4,9 +4,9 @@
 
 ZARL CITY is a Windows x64 Xbox Series compatibility layer with a custom desktop launcher, F9 performance overlay and F10 settings panel. Supply your own game files. This project is independent of the game's developer and publisher.
 
-For Graphite, extract the full portable ZIP and open **ZARL CITY.exe**. The lightweight GitHub update package uses **zarl-launcher.exe** and requires separate runtimes on a fresh install. Both use **zarl.exe**.
+Download **zarl-win64.zip** from the latest release, extract it and run **zarl-launcher.exe**. Install the required runtimes in System on a fresh PC. The launcher checks for compatible caches from previous installations. See the [cache guide](docs/ZARL_BUILD.md#reusing-shaders-and-pipelines-on-windows).
 
-The launcher checks stable releases from **P4TR1CKDEV/zarl-city**. Publish a matching source tag such as v0.7.6 and attach zarl-win64.zip and SHA256SUMS.txt. For the next update, increment the engine and launcher versions together, rebuild and publish a newer tag. A commit alone does not trigger an update.
+The launcher checks stable releases from **P4TR1CKDEV/zarl-city**. Publish a matching source tag such as v0.7.6 and attach zarl-win64.zip and SHA256SUMS.txt. For the next update, increment the launcher version and any changed engine version, rebuild and publish a newer tag. A commit alone does not trigger an update.
 
 ## Requirements
 

@@ -17,6 +17,11 @@ let activeInputs: { paths: string; settings: string } | undefined
 let preparedInputs: string | undefined
 let launchAfter = false
 
+// Detection is a hint, never proof that a particular shader or driver blob is valid.
+export function hasExistingCache(): boolean {
+  return !!state.boot?.detectedCache && state.boot.detectedCache === state.config.paths.cacheDir
+}
+
 function shadersReady(): boolean {
   return !!preparedInputs && preparedInputs === preparationInputs()
 }

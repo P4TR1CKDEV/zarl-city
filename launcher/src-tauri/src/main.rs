@@ -2,6 +2,8 @@
 
 mod bindings;
 mod budget;
+#[cfg(windows)]
+mod cache_discovery;
 mod config;
 mod cpu;
 mod diagnostics;
@@ -70,6 +72,8 @@ fn reply<T>(result: Result<T>) -> Reply<T> {
 struct Bootstrap {
     platform: platform::Capabilities,
     first_run: bool,
+    #[cfg(windows)]
+    detected_cache: Option<PathBuf>,
     app_version: String,
     system_language: Option<String>,
     config: Config,
@@ -113,6 +117,8 @@ fn load_when_available(state: &Launcher, waiting: impl FnOnce()) -> Reply<Bootst
     Ok(Bootstrap {
         platform: platform::capabilities(&state.base, &config),
         first_run: first_run && notice.is_none(),
+        #[cfg(windows)]
+        detected_cache: cache_discovery::detected(&config.paths.cache_dir),
         app_version: updater::CURRENT_VERSION.to_owned(),
         system_language: config::system_language(),
         config,

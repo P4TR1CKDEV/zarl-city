@@ -137,6 +137,7 @@ export interface Bootstrap {
   platform: PlatformFacts
   startupStatus: import('./api/diagnostics').DiagnosticStatus | null
   firstRun: boolean
+  detectedCache?: string | null
   appVersion: string
   systemLanguage: string | null
   config: Config

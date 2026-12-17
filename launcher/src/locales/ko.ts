@@ -8,6 +8,9 @@ export default {
   "Set up ZARL CITY": "ZARL CITY 초기 설정",
   "ZARL CITY backs up your saves before every import or update.": "ZARL CITY는 가져오기나 업데이트 전에 항상 세이브를 백업합니다.",
 
+  "Cache detected": "캐시 감지됨",
+  "Use cache": "캐시 사용",
+  "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "호환되는 항목은 재사용하고 누락된 셰이더와 파이프라인은 필요할 때 컴파일합니다.",
   "Graphite": "그래파이트",
   "Charcoal and ice blue": "차콜과 아이스 블루",
   "Utilities": "유틸리티",

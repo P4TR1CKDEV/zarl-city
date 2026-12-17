@@ -41,6 +41,25 @@ for the old layout. On a GPU removal, reset or hang exit code, the launcher
 disables frame generation for the next Play session without changing the
 saved setting. A repeated GPU failure arms recovery again.
 
+## Reusing shaders and pipelines on Windows
+
+At startup, ZARL CITY checks the configured cache for shader and pipeline files.
+If the default location is empty or has only one kind of entry, the launcher
+checks the previous VODKA settings, roaming cache and common portable install
+folders. A cache with both types is preferred. An explicitly selected custom
+location stays selected. The launcher uses one directory in place and does
+not merge, move or clear caches.
+
+Choose **Use cache** during initial setup, or **Play** on an existing install.
+**Cache detected** means the launcher recognized cache entries. The engine
+checks individual shader keys, file integrity and driver acceptance on use.
+A new GPU, driver or graphics configuration can still require compilation.
+**Prepare & play** remains available for an optional complete scan.
+
+If the cache is in an unusual location, select the parent of `shaders` and
+`pipelines` under **Settings → Folders → Shader Cache Directory**.
+Install the required runtimes on each PC separately.
+
 ## Checking texture stability
 
 Try the same interior, nighttime waterfront and dense drive after warming

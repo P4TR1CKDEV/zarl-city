@@ -6,6 +6,9 @@ export default {
   "Set up ZARL CITY": "Configura ZARL CITY",
   "ZARL CITY backs up your saves before every import or update.": "ZARL CITY crea una copia di sicurezza dei salvataggi prima di ogni importazione o aggiornamento.",
 
+  "Cache detected": "Cache rilevata",
+  "Use cache": "Usa cache",
+  "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "Le voci compatibili verranno riutilizzate. Gli shader e le pipeline mancanti verranno compilati quando necessario.",
   "Graphite": "Grafite",
   "Charcoal and ice blue": "Antracite e azzurro ghiaccio",
   "Utilities": "Utilità",

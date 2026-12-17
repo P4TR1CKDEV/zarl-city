@@ -1,11 +1,12 @@
+param([ValidatePattern('^[a-zA-Z0-9-]+$')][string]$Edition = 'Graphite')
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $dist=Join-Path $root 'dist'
 & "$PSScriptRoot/verify-zarl.ps1"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$out=Join-Path $root 'release-graphite'
+$out=Join-Path $root ("release-" + $Edition.ToLowerInvariant())
 New-Item -ItemType Directory -Force -Path $out | Out-Null
-$assets=foreach($name in 'zarl-win64.zip','ZARL-CITY-Graphite.zip'){
+$assets=foreach($name in 'zarl-win64.zip',"ZARL-CITY-$Edition.zip"){
     $path=Join-Path $out $name
     $update=$name -eq 'zarl-win64.zip'
     $zip=[IO.Compression.ZipFile]::Open($path,'Create')

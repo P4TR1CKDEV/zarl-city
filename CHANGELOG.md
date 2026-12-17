@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.7 - Automatic shader and pipeline cache discovery
+
+- The Windows launcher looks for existing VODKA cache directories when the default cache is empty or incomplete. Custom paths stay selected.
+- Choose **Use cache** during setup to start without a full preparation pass. The engine validates entries on use and rebuilds missing, damaged or incompatible entries.
+- This launcher update includes the unchanged v0.7.6 Windows engine. Existing runtimes and caches stay in place.
+
 ## 0.7.6 - Driving texture streaming & freeze fix, promoted-cache hardening, SMT/hybrid audio hardening, Auto Perf Alerts & stability fixes
 
 **Upgrading from v0.7.2, v0.7.3, v0.7.4, or v0.7.5?** Keep your existing shader cache. v0.7.6 preserves **100% of existing CPU VSH5 shader translations and cached PSO blobs** with **zero full shader rebuild**.

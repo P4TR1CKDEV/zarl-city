@@ -6,7 +6,7 @@ import { launcherScript, modules, statements } from './launcher-source.mjs'
 import { pathsReady, pathFields } from '../src/controls.ts'
 
 const setup = modules.filter(file => ['pages/first-run.ts', 'pages/settings-launcher-rows.ts'].includes(file.fileName))
-const shared = ['reportSaveFailure', 'flashSaved', 'updateSyncPill', 'flushSettingWrites', 'showProcessResult',
+const shared = ['hasExistingCache', 'reportSaveFailure', 'flashSaved', 'updateSyncPill', 'flushSettingWrites', 'showProcessResult',
   'refineFailureNotice', 'renderNoticeActions', 'requiredSetupFailure', 'runnerBlocked', 'saveConfig', 'refreshReady', 'isBusyProcess', 'esc', 'renderSwitch', 'slotCount', 'tx']
 const source = [...setup.flatMap(file => [...file.statements].filter(n => !ts.isImportDeclaration(n))),
   ...statements.filter(n => ts.isFunctionDeclaration(n) && shared.includes(n.name.text))]
@@ -315,4 +315,18 @@ test('shortcut actions wait for pending settings, prevent double clicks and repo
   await s.editShortcut('remove', () => {})
   assert.equal(s.notice.text, 'Permission denied')
   assert.ok(s.buttons.every(b => !b.disabled))
+})
+
+test('a detected cache skips full preparation and is not assumed valid for another path', async () => {
+  const s = fixture()
+  s.boot.detectedCache = s.config.paths.cacheDir
+  await s.click('skip')
+  assert.match(s.renderFirstRunSetup(), /Use cache/)
+  assert.doesNotMatch(s.renderFirstRunSetup(), /setup-prepare/)
+  s.config.paths.cacheDir = '/another'
+  assert.match(s.renderFirstRunSetup(), /setup-prepare/)
+  s.config.paths.cacheDir = s.boot.detectedCache
+  await s.click('finish')
+  assert.deepEqual(s.calls.map(([command]) => command), ['save_config'])
+  assert.equal(s.showFirstRun(), false)
 })

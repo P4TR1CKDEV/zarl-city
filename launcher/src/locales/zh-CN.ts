@@ -7,6 +7,9 @@ export default {
   "Set up ZARL CITY": "设置 ZARL CITY",
   "ZARL CITY backs up your saves before every import or update.": "ZARL CITY 会在每次导入或更新前备份存档。",
 
+  "Cache detected": "已检测到缓存",
+  "Use cache": "使用缓存",
+  "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "将复用兼容的缓存项，缺失的着色器和管线将按需编译。",
   "Graphite": "石墨",
   "Charcoal and ice blue": "炭灰与冰蓝",
   "Utilities": "实用工具",
