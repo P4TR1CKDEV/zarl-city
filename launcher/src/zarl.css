@@ -1,0 +1,15 @@
+.zarl-tools { display: grid; gap: 22px; max-width: 1100px; margin: 0 auto; }
+.zarl-tools p { color: var(--fg-muted); line-height: 1.7; margin: 10px 0 18px; }
+.zarl-muted { font-size: 12px; }
+.zarl-actions, .zarl-card-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.zarl-card-head { justify-content: space-between; }
+.zarl-tools h2 { color: var(--fg); }
+.zarl-tools textarea { display: block; box-sizing: border-box; width: 100%; background: var(--bg); color: var(--fg); border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px; margin: 10px 0 18px; font: 13px/1.7 Consolas, monospace; resize: vertical; }
+.zarl-tools button:focus-visible, .zarl-tools textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.zarl-cache-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+#zarl-cache-results { margin: 14px 0; color: var(--fg-muted); }
+.zarl-recovery { position: fixed; z-index: 40; bottom: 75px; left: 240px; right: 24px; padding: 18px; border: 1px solid var(--warn); border-radius: 16px; background: var(--bg-elevated); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 12px 40px #0008; }
+.zarl-recovery span { color: var(--fg-muted); }
+@media (prefers-reduced-motion: reduce) { .nav-item { transition: none; } }
+.zarl-spec { display: flex; gap: 10px 22px; flex-wrap: wrap; font-size: 12px; font-weight: 600; }
+.zarl-card > h2 { margin-bottom: 16px; }
