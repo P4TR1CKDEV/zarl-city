@@ -19,6 +19,7 @@ if ($shaders.Count -ne 182) { throw 'Verify the ZARL v0.7.6 shader package' }
 foreach ($name in $files.Keys) {
     Copy-Item -LiteralPath (Join-Path $root $files[$name]) -Destination (Join-Path $dist $name)
 }
+Copy-Item -LiteralPath (Join-Path $root 'docs\PREVIEW_080.md') -Destination $dist
 Copy-Item -LiteralPath (Join-Path $root 'docs\ZARL_BUILD.md') -Destination $dist
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'session-summary.ps1') -Destination (Join-Path $dist 'scripts')
 $manifest = Get-ChildItem -LiteralPath $dist -Recurse -File |

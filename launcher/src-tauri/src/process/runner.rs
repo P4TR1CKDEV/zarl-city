@@ -430,6 +430,7 @@ impl Runner {
         thread::spawn(move || read_lines(stdout, "stdout", send));
         thread::spawn(move || read_lines(stderr, "stderr", error_send));
         let mut unknown_prepare = false;
+        let mut session = crate::preview::Session::default();
         let mut diagnostics = Diagnostics::default();
         let mut guest_started = false;
         let mut exit = None;
@@ -466,6 +467,7 @@ impl Runner {
                         let _ = window.minimize();
                     }
                 }
+                if output.status.kind == Kind::Play { session.observe(&lower); }
                 diagnostics.observe(output.status.kind, line, &lower);
                 if crate::platform::WRAPPED && output.status.kind == Kind::Shaders {
                     diagnostics.preparation.combined(line);
@@ -513,6 +515,9 @@ impl Runner {
             if disconnected && exit.is_none() {
                 thread::sleep(Duration::from_millis(60));
             }
+        }
+        if output.status.kind == Kind::Play {
+            let _ = session.finish(started,pid);
         }
         Ok(RunReport {
             exit: exit.unwrap(),

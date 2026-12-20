@@ -125,6 +125,7 @@ pub(super) fn initialize(list: &HostList, read: &Read) {
             }
         }
         record(&list.list7, &[], &[after]);
+        crate::overlay::bench::INITIALIZED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         static FIRST: std::sync::Once = std::sync::Once::new();
         FIRST.call_once(|| {
             tracing::info!("ZARL: initialized a discarded shared texture before shader use")

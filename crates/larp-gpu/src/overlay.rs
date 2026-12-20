@@ -19,6 +19,7 @@
 pub mod advisor;
 mod font;
 pub mod perf;
+pub mod bench;
 
 use std::sync::{Mutex, OnceLock};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
@@ -692,25 +693,17 @@ fn raster(panel: &Panel, look: Look) -> Picture {
         let (y0, y1) = (px(y), px(y + rh));
         match &row.band {
             Band::Ribbon => {
-                let split = width * 3 / 5;
-                fill(one, y0, width - one, y1, [32, 19, 53]);
-                for dy in 0..y1-y0 {
-                    let seam = split.saturating_sub(dy / 2);
-                    fill(seam, y0+dy, width-one, y0+dy+1, [13, 43, 58]);
-                    for k in 0..3 {
-                        let x = seam.saturating_sub(px(7 * k + 5));
-                        fill(x, y0+dy, x+px(3), y0+dy+1, [[0,224,239],[255,162,64],[255,58,139]][k as usize]);
-                    }
-                }
+                fill(one, y0, width - one, y1, [26, 34, 39]);
+                fill(one, y1.saturating_sub(one), width-one, y1, [83, 207, 173]);
             }
             Band::Inspector => {
                 let left = px(look.margin / 2);
-                fill(left, y0, width-left, y1, [25, 21, 46]);
-                fill(left, y0, left+px(2), y1, [255,158,44]);
+                fill(left, y0, width-left, y1, [24, 30, 36]);
+                fill(left, y0, left+px(2), y1, [111,226,188]);
             }
             Band::Head if modern() => {
-                fill(one, y0, width-one, y1, [16, 13, 33]);
-                fill(one, y0, one+px(3), y1, [255,42,133]);
+                fill(one, y0, width-one, y1, [17, 22, 28]);
+                fill(one, y0, one+px(3), y1, [111,226,188]);
             }
             Band::Title => {
                 fill(one, y0, width - one, y1, p.bg_elevated);
@@ -719,13 +712,8 @@ fn raster(panel: &Panel, look: Look) -> Picture {
                     for span in row.spans.iter().skip(1) {
                         let a = px(look.margin + u32::from(span.column) * CELL_W);
                         let b = a + px(span.text.chars().count() as u32 * CELL_W);
-                        let radius = px(10).max(1);
-                        let mid = (y0 + y1) / 2;
-                        for dy in 0..radius * 2 {
-                            let d = dy as f32 - radius as f32 + 0.5;
-                            let inset = (radius as f32 - ((radius * radius) as f32 - d*d).max(0.0).sqrt()) as u32;
-                            fill(a + inset, mid.saturating_sub(radius) + dy, b.saturating_sub(inset), mid.saturating_sub(radius) + dy + 1,
-                                if span.tone == Tone::Value { [84, 21, 66] } else { p.surface });
+                        if span.tone == Tone::Value {
+                            fill(a, y1.saturating_sub(px(2)), b, y1, [111,226,188]);
                         }
                     }
                 }

@@ -60,7 +60,7 @@ fn toggles() -> u32 {
 }
 
 /// Whether the panel shows (simple or full).
-pub(super) fn panel_open() -> bool {
+pub fn panel_open() -> bool {
     Size::of(toggles()) != Size::Off
 }
 
@@ -122,7 +122,7 @@ pub fn lighting_label() -> &'static str {
     if crate::rt::lite() { "LITE RTGI" } else if crate::rt::off() { "RT OFF" } else { "FULL RT" }
 }
 
-fn physical_memory() -> Option<(u64, u64)> {
+pub(super) fn physical_memory() -> Option<(u64, u64)> {
     use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
     let mut m = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
     // SAFETY: properly sized output structure.
@@ -575,6 +575,9 @@ mod sampler {
     /// path). Hidden, this is a counter add and one atomic read.
     pub(crate) fn frame() {
         super::super::advisor::frame();
+        let stamp = Instant::now();
+        super::super::bench::frame(stamp);
+        crate::pipeline::note_preview_frame(stamp);
         if Size::of(toggles()) == Size::Off {
             return;
         }
@@ -788,10 +791,18 @@ mod sampler {
             if super::super::modern() {
                 let compact = Size::of(self.toggles) == Size::Simple;
                 let badge = Row { band: Band::Ribbon, spans: vec![
-                    span(0, "ZARL CITY", Tone::Heading), right(super::lighting_label(), Tone::Rgb([64,244,240]))
+                    span(0, "Z   /   LIVE", Tone::Heading), right(super::lighting_label(), Tone::Rgb([111,226,188]))
                 ] };
+                let [loaded, built, _] = crate::pipeline::preview_counts();
+                let (hits, misses) = crate::shader_cache::stats();
+                rows.push(line("PSO",format!("{loaded} hit  {built} new"),Tone::Value));
+                rows.push(line("Shaders",format!("{hits} / {misses}"),Tone::Fixed));
+                rows.push(line("Bench",super::super::bench::status(),Tone::Value));
                 if compact {
-                    rows.push(badge);
+                    rows.insert(0,badge);
+                    if let Some([one,_,_])=super::frame_lows(self.minute.iter().copied()){
+                        rows.push(line("1% low",rate_and_time(one),Tone::Value));
+                    }
                     let mut stats = Vec::new();
                     if let Some(f) = crate::cardmem::figures() {
                         stats.push(span(0, format!("VRAM {:.1}G", gb(f.used)), Tone::Value));
@@ -1020,7 +1031,7 @@ mod sampler {
             s.minute.extend([5.0; 120]);
             s.times.extend([5.0; GRAPH]);
             let panel = s.panel();
-            let head = &panel.rows[0].spans;
+            let head = &panel.rows.iter().find(|r| matches!(r.band, Band::Head)).unwrap().spans;
             assert_eq!(head[0].text, "160");
             assert_eq!(head.last().unwrap().text, "6.2 ms");
 
@@ -1028,7 +1039,7 @@ mod sampler {
             s.minute = VecDeque::from([20.0, 30.0]);
             s.times.clone_from(&s.minute);
             let panel = s.panel();
-            assert_eq!(panel.rows[0].spans[0].text, "40");
+            assert_eq!(panel.rows.iter().find(|r| matches!(r.band, Band::Head)).unwrap().spans[0].text, "40");
         }
 
         #[test]

@@ -254,6 +254,7 @@ impl WarmPool {
         let block = self.by_order[order].pop_front().unwrap();
         self.bytes -= u64::from(block.committed) * PAGE as u64;
         pending.push(PendingDecommit { page: block.page, order: Some(order), committed: block.committed });
+        PREVIEW_EVICTIONS.fetch_add(1, Relaxed);
         add(WARM_EVICTED, 1);
         true
     }
@@ -1856,6 +1857,10 @@ const WARM_EVICTED: usize = 29;
 const COUNTS: usize = 30;
 
 static FRAME: [AtomicU64; COUNTS] = [const { AtomicU64::new(0) }; COUNTS];
+static PREVIEW_EVICTIONS: AtomicU64 = AtomicU64::new(0);
+pub fn preview_pool() -> (u64, u64) {
+    (COMMITTED.load(Relaxed) >> 20, PREVIEW_EVICTIONS.load(Relaxed))
+}
 static BREACHES: AtomicU64 = AtomicU64::new(0);
 /// Bytes of the arena committed now.
 static COMMITTED: AtomicU64 = AtomicU64::new(0);

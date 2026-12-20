@@ -1210,6 +1210,11 @@ struct CacheSummary {
 
 /// The first drain may occur either before or after the render-phase fence.
 /// Report cumulative totals at both, without draining counters or flushing the writer.
+pub(crate) fn preview_rejections() -> [u64; 4] {
+    let s = COUNTS.cache_summary((0,0,0), 0, 0, &REFUSED);
+    [s.no_entry, s.damaged, s.refused, s.write_failed]
+}
+
 pub(super) fn report_cache_reuse(checkpoint: &'static str) {
     let (shader_hits, shader_misses) = crate::shader_cache::counts();
     let summary = COUNTS.cache_summary(

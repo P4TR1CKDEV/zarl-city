@@ -1300,10 +1300,15 @@ static FUNCTIONS: Table<24> = {
 };
 
 mod blobs;
+pub(crate) use blobs::preview_rejections;
+pub fn preview_counts() -> [u64; 3] {
+    [&blobs::LOADED, &blobs::MADE, &blobs::PASSED_OVER].map(|v| v.load(std::sync::atomic::Ordering::Relaxed))
+}
 mod created;
 pub(crate) mod host;
 pub(crate) mod samplers;
 mod make;
+pub(crate) use make::note_preview_frame;
 mod manifest;
 
 pub use host::compiler_guard::with_offline_shader;

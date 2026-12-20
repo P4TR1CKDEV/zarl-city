@@ -121,8 +121,8 @@ fn pool_bytes() -> u64 {
         .ok()
         .and_then(|v| v.trim().parse::<u64>().ok())
         .filter(|&mb| (1..4096).contains(&mb))
-        .unwrap_or(POOL_MB);
-    if lite() { 256 << 20 } else { mb << 20 }
+        .unwrap_or_else(|| if lite() { 256 } else { POOL_MB });
+    if lite() { mb.clamp(128, 384) << 20 } else { mb << 20 }
 }
 
 /// [`pool_bytes`] by default. Not measured: the triangles alive (a copy is 36 bytes a
@@ -8326,4 +8326,8 @@ mod cpu_overhaul_tests {
         }
         r
     }
+}
+
+pub(crate) fn preview_refusals() -> u64 {
+    POS[X_REFUSED].load(Ordering::Relaxed) + POS[X_ARRAYS_REFUSED].load(Ordering::Relaxed)
 }

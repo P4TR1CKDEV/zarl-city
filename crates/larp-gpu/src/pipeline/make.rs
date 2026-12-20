@@ -3020,6 +3020,18 @@ fn next<'a>(worker: usize, plan: &WorkerPlan, current_bulk: &'a mut Option<bool>
                 .unwrap_or_else(|e| e.into_inner()).0;
             continue;
         }
+        // Keep one lane draining even under sustained pressure. A requested
+        // PSO or compute job can always bypass the speculative cooldown.
+        if !bulk && worker != 0 && matches!(work, Work::Any)
+            && queue.requested.is_empty() && queue.compute_queued.is_empty()
+            && (!queue.preload_drawn.is_empty() || !queue.preload_shadows.is_empty() || !queue.preload_other.is_empty())
+            && warm_cooldown()
+        {
+            queue.done(worker);
+            queue = work.signal().wait_timeout(queue, Duration::from_millis(24))
+                .unwrap_or_else(|e| e.into_inner()).0;
+            continue;
+        }
         let popped = match work {
             Work::Any => queue.pop_any(worker),
             Work::Requested => queue.pop_requested(worker).map(|p| (p, true)),
@@ -5043,4 +5055,25 @@ mod tests {
         assert!(!headroom_allows_preload(Some((8 * GIB, 3 * GIB)), PRELOAD_UNSEEN_FLOOR_BYTES));
         assert!(headroom_allows_preload(None, PRELOAD_UNSEEN_FLOOR_BYTES));
     }
+}
+
+static EPOCH_PREVIEW: OnceLock<Instant> = OnceLock::new();
+static QUIET_UNTIL: AtomicU64 = AtomicU64::new(0);
+fn warm_cooldown() -> bool {
+    EPOCH_PREVIEW.get().is_some_and(|start| start.elapsed().as_micros() < QUIET_UNTIL.load(Ordering::Relaxed) as u128)
+}
+pub(crate) fn note_preview_frame(now: Instant) {
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    static AVG: AtomicU64 = AtomicU64::new(0);
+    static ENABLE: OnceLock<bool> = OnceLock::new();
+    if !*ENABLE.get_or_init(|| std::env::var("ZARL_WARM_PACING").as_deref()!=Ok("0")) {return}
+    let us=now.saturating_duration_since(*EPOCH_PREVIEW.get_or_init(||now)).as_micros() as u64;
+    let prev=LAST.fetch_max(us,Ordering::Relaxed);
+    if prev==0 || us<=prev {return}
+    let dt=us-prev;
+    let avg=AVG.load(Ordering::Relaxed);
+    if avg!=0 && dt>(avg*2).max(35000) || crate::cardmem::pressure_level()>0 {
+        QUIET_UNTIL.fetch_max(us+300000,Ordering::Relaxed);
+    }
+    if dt<150000 {AVG.store(if avg==0 {dt} else {(avg*15+dt)/16},Ordering::Relaxed);}
 }

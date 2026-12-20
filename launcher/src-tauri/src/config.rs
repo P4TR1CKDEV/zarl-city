@@ -248,6 +248,21 @@ impl Config {
     pub fn load(base: &Path) -> Result<Self> {
         let mut saved = Self::read_saved(base)?;
         let mut imported = false;
+        #[cfg(windows)]
+        if saved.is_none() && base.ends_with("preview-080") && let Some(parent) = base.parent() {
+            saved = Self::read_saved(parent)?;
+            if saved.is_none() && parent.ends_with("app.zarl.city") {
+                saved = Self::read_saved(&parent.with_file_name("app.skuza.vodka"))?;
+            }
+            if let Some(config) = &mut saved {
+                // Keep cache and game paths. The stable engine lacks the Bench tab.
+                if let Ok(exe) = env::current_exe() {
+                    let sibling = exe.with_file_name("zarl.exe");
+                    if sibling.is_file() { config.paths.larp_exe = sibling; }
+                }
+                imported = true;
+            }
+        }
         if saved.is_none() && base.ends_with("app.zarl.city") {
             // Keep the old installation intact and reuse its explicit save/cache paths.
             saved = Self::read_saved(&base.with_file_name("app.skuza.vodka"))?;
@@ -736,6 +751,21 @@ mod tests {
         assert_eq!(fs::read_to_string(&file).unwrap(), r#"{"language":"de"}"#);
         fs::write(&file, r#"{"language":"fr"}"#).unwrap();
         assert_eq!(Config::load(&new).unwrap().language, "de");
+    }
+
+    #[test]
+    fn preview_imports_settings_without_changing_stable_config() {
+        let tmp = tempfile::tempdir().unwrap();
+        let preview = tmp.path().join("preview-080");
+        fs::create_dir_all(&preview).unwrap();
+        let file = tmp.path().join("launcher-config.json");
+        fs::write(&file, r#"{"language":"fr"}"#).unwrap();
+        let mut config = Config::load(&preview).unwrap();
+        assert_eq!(config.language,"fr");
+        config.language = "de".into();
+        config.save(&preview).unwrap();
+        assert_eq!(Config::load(&preview).unwrap().language, "de");
+        assert_eq!(fs::read_to_string(file).unwrap(), r#"{"language":"fr"}"#);
     }
 
     #[test]

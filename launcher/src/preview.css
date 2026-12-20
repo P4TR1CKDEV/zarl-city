@@ -1,0 +1,55 @@
+/* Preview shell. All surfaces use the user's palette, including Paper. */
+:root { --r: 5px; --r-in: 4px }
+#app-frame .titlebar { height:44px; background:var(--bg); border-bottom:1px solid var(--border) }
+#app-frame .city-caption { gap:12px; letter-spacing:.14em; font-size:12px }
+.preview-tag,.rail-caption,.bench-grid small {
+  color:var(--fg-subtle); font:600 10px/1.4 var(--font-sans); letter-spacing:.11em; text-transform:uppercase
+}
+.preview-tag { color:var(--accent); border-inline-start:1px solid var(--border-strong); padding-inline-start:12px }
+#app-frame .rail { padding:26px 12px 15px; gap:12px; background:var(--bg) }
+.rail-caption { padding-inline:12px }
+#app-frame .rail-nav { gap:5px }
+#app-frame .nav-item { padding-inline:12px; border-radius:4px; flex-basis:40px; color:var(--fg-muted) }
+#app-frame .nav-item[aria-selected=true] { color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,var(--bg)); box-shadow:inset 2px 0 var(--accent) }
+#app-frame .nav-item[aria-selected=true]::before { display:none }
+#app-frame .nav-item:hover { background-color:var(--surface-hover) }
+#app-frame .workspace { background:var(--bg-elevated) }
+#app-frame .canvas-inner { max-width:1240px; padding:28px clamp(16px,3vw,46px) 32px }
+#app-frame .page-head { padding-bottom:20px; border-bottom:1px solid var(--border); margin-bottom:18px }
+#app-frame .page-title { font:600 clamp(24px,2.6vw,34px)/1.12 var(--font-display); letter-spacing:-.035em }
+#app-frame :is(.section-title,.zarl-card h2,.bench-top h2) { margin:0; font:600 17px/1.35 var(--font-sans); letter-spacing:-.02em; color:var(--fg) }
+#app-frame :is(.btn,.input,.select-native,.segmented,.link-btn,.settings-tools,.setting-row) { border-radius:5px; box-shadow:none }
+#app-frame .settings-tools { padding:10px; border:1px solid var(--border); background:var(--bg) }
+#app-frame .setting-row { padding-block:13px; border-bottom:1px solid var(--border); border-radius:0 }
+#app-frame .setting-row:focus-within { background:var(--surface) }
+#app-frame .quick-grid { gap:1px; background:var(--border); border:1px solid var(--border); border-radius:6px }
+#app-frame .quick-item { background:var(--bg-elevated); padding:14px; border:0; border-radius:0 }
+#app-frame .actionbar { background:var(--bg); border-color:var(--border) }
+#app-frame #topbar-launch { min-width:150px; letter-spacing:.01em; border-radius:5px }
+#app-frame .zarl-tools { display:flex; flex-direction:column; gap:24px; max-width:none }
+#app-frame .zarl-card { padding:0; border:0; background:transparent; box-shadow:none }
+#app-frame .zarl-card + .zarl-card,.bench-panel + .zarl-card { padding-top:20px; border-top:1px solid var(--border) }
+#app-frame .zarl-actions { margin:12px 0; gap:8px }
+.bench-panel { min-width:0; padding:18px 0 8px; border-top:1px solid var(--border); color:var(--fg-muted); font:400 13px/1.55 var(--font-sans) }
+.bench-top,.bench-keys { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.bench-top { justify-content:space-between; margin-bottom:12px }
+.bench-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(122px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:6px; overflow:hidden }
+.bench-grid div { display:grid; gap:6px; padding:13px; background:var(--bg) }
+.bench-grid b { color:var(--fg); font:550 18px/1.25 var(--font-sans); font-variant-numeric:tabular-nums }
+.bench-grid div:first-child b { color:var(--accent) }
+.bench-panel p { margin:8px 0; overflow-wrap:anywhere }
+.bench-panel summary { cursor:pointer; color:var(--accent); padding:4px 0 }
+.bench-keys { margin-top:16px; font-size:12px; column-gap:18px }
+.bench-keys kbd { color:var(--fg); font:600 11px var(--font-sans); border:1px solid var(--border-strong); border-radius:4px; padding:3px 6px; margin-right:4px }
+@media(max-width:820px) {
+  .rail-caption { display:none }
+  #app-frame .rail { padding-inline:8px }
+  #app-frame .nav-item { padding:0 }
+  #app-frame .quick-grid { grid-template-columns:1fr }
+}
+@media(max-height:660px) {
+  .rail-caption {display:none}
+  #app-frame .rail { padding-block:8px }
+  #app-frame .nav-item { flex-basis:32px }
+  #app-frame .canvas-inner { padding-block:14px }
+}

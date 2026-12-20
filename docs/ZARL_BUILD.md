@@ -1,5 +1,7 @@
 # ZARL CITY | Graphite
 
+For 0.8.0-1 see the [preview test guide](PREVIEW_080.md).
+
 [GitHub releases](https://github.com/P4TR1CKDEV/zarl-city/releases) · [Support ZARL on Ko-fi](https://ko-fi.com/zarlcity)
 
 Use Updates in the sidebar to check for a newer stable release. The app verifies the ZIP checksum, build IDs and launcher version before installation. On first run, it imports previous launcher settings if available. Keep your original data and cache folders.
@@ -10,7 +12,7 @@ its sibling runtime and shader directories together.
 
 After setup, select **Graphics profiles** on Play to open Utilities. Start with **Lite RTGI**
 and compare it with **Full RT** after restarting the game. Both use Series S,
-1920 × 1080, DLSS Quality, full texture detail, VSync and 100% draw distance,
+1920 × 1080, DLSS or FSR Quality, full texture detail, VSync and 100% draw distance,
 crowds and traffic. The profiles disable Ray Reconstruction, neural rendering
 and Frame Warp. The two FSR 2× versions enable generated frames. Undo restores
 the last profile change while the Utilities view remains open.

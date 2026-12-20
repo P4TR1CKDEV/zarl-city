@@ -1420,7 +1420,13 @@ mod tests {
         let path = std::env::var_os("ZARL_RELEASE_ZIP").unwrap();
         let shaders = shader_inventory(File::open(&path).unwrap()).unwrap();
         assert!(!shaders.is_empty());
-        let tag = format!("v{CURRENT_VERSION}");
-        install::unpack(File::open(path).unwrap(), Some(&tag)).unwrap();
+        // Windows numeric resources omit the prerelease suffix. Keep the
+        // stable feed strict and check the full string resource separately.
+        let numeric = CURRENT_VERSION.split('-').next().unwrap();
+        let tag = format!("v{numeric}");
+        let package = install::unpack(File::open(path).unwrap(), Some(&tag)).unwrap();
+        if numeric != CURRENT_VERSION {
+            package.check_preview_version(CURRENT_VERSION);
+        }
     }
 }

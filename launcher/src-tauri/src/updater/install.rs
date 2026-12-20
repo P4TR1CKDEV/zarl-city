@@ -8,6 +8,14 @@ pub(super) struct Package {
     zarl: bool,
 }
 
+#[cfg(test)]
+impl Package {
+    pub(super) fn check_preview_version(&self, version: &str) {
+        let expected: Vec<u8> = format!("{version}\0").encode_utf16().flat_map(u16::to_le_bytes).collect();
+        assert!(self.launcher.as_ref().unwrap().windows(expected.len()).any(|s| s == expected));
+    }
+}
+
 pub(super) fn unpack(archive_file: File, rollback: Option<&str>) -> Result<Package> {
     let mut archive = ZipArchive::new(archive_file).context("Opening downloaded ZIP archive")?;
     let mut entries: Vec<(PathBuf, Vec<u8>)> = Vec::new();

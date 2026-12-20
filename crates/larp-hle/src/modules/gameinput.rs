@@ -386,7 +386,14 @@ fn perf_key(mut keys: Vec<KeyState>) -> Vec<KeyState> {
     static HELD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
     let held = keys.iter().any(|k| k.virtual_key == F9);
     if HELD.swap(held, Ordering::Relaxed) != held && held {
-        larp_gpu::overlay::perf::toggle();
+        let ctrl = keys.iter().any(|k| matches!(k.virtual_key, 0x11 | 0xa2 | 0xa3));
+        let shift = keys.iter().any(|k| matches!(k.virtual_key, 0x10 | 0xa0 | 0xa1));
+        if ctrl || shift {
+            larp_gpu::overlay::bench::command(shift);
+            if !larp_gpu::overlay::perf::panel_open() { larp_gpu::overlay::perf::toggle(); }
+        } else {
+            larp_gpu::overlay::perf::toggle();
+        }
     }
     keys.retain(|k| k.virtual_key != F9);
     keys

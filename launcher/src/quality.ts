@@ -23,3 +23,12 @@ export function qualityProfile(previous: string, generated: boolean, lite = fals
 }
 
 
+
+export function recommendation(bytes:number, ramMiB:number, threads:number) {
+  const mb = Math.floor(bytes/1048576)
+  const lite = mb<=9216 || ramMiB<20480
+  const budget = Math.max(1,Math.floor(mb*(lite ? 0.875 : 0.91)))
+  const workers = Math.max(5,Math.min(lite ? 6 : 8,Math.floor(threads/2)))
+  const floor = ramMiB>=24000 ? 3072 : ramMiB>=12000 ? 2048 : 1024
+  return {lite,budget,workers,floor,label:lite ? 'Lite RTGI' : 'Full RT'}
+}

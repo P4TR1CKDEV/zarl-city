@@ -6,7 +6,8 @@ import { setNotice } from './feedback'
 import { type Page } from './views'
 import { type Config } from './types'
 import { applyPreset } from './graphics-presets'
-import { qualityProfile } from './quality'
+import { reportPanel, mountReports } from './preview'
+import { qualityProfile, recommendation } from './quality'
 
 
 interface CacheSize { name: string; bytes: number; files: number; staleTemporaryBytes: number }
@@ -41,13 +42,15 @@ export async function refreshRecoveryBanner(): Promise<void> {
 export const utilitiesPage: Page = {
   render: () => `
     <div class="zarl-tools">
-      <section class="zarl-card"><h2>Graphics profiles</h2><p>Series S · 1080p · DLSS Quality · Full textures · VSync</p>
+      <section class="zarl-card"><h2>Graphics profiles</h2><p id="plan-summary">Detecting graphics and memory…</p>
+        <div class="zarl-actions"><button class="btn primary" id="zarl-auto" disabled>Apply recommended</button></div>
         <label class="direct-choice"><input type="checkbox" id="city-direct" ${/^LARP_HEAP_DIRECT=(auto|1|on|true)$/im.test(state.config.launch.customEnv ?? "") ? "checked" : ""}> Use direct ReBAR uploads with the next profile <small>Experimental</small></label>
-        <div class="zarl-actions"><button class="btn primary" id="zarl-preset">Full RT</button><button class="btn" id="zarl-fg">Full RT + FSR 2×</button><button class="btn" id="zarl-lite">Lite RTGI</button><button class="btn" id="zarl-lite-fg">Lite + FSR 2×</button>
+        <div class="zarl-actions"><button class="btn" id="zarl-preset">Full RT</button><button class="btn" id="zarl-fg">Full RT + FSR 2×</button><button class="btn" id="zarl-lite">Lite RTGI</button><button class="btn" id="zarl-lite-fg">Lite + FSR 2×</button>
         <button class="btn" id="zarl-undo" disabled>Undo preset</button></div>
         <p class="zarl-muted">All profiles keep the world at 100%. Lite RTGI uses a 256 MiB position pool and skips extra vertex copies for moving geometry. Use Full RT if you see lighting changes. FSR 2× adds generated frames.</p>
         <div class="zarl-spec"><span>Adaptive streaming</span><span>16 MiB texture blocks</span><span>6 recording workers</span></div>
       </section>
+      ${reportPanel}
       <section class="zarl-card"><h2>Game files and drivers</h2><div class="zarl-actions"><button class="btn" data-tab="Saves">Save backup & restore</button><button class="btn" data-tab="System">Get runtimes</button><button class="btn" id="zarl-drs">Verify NVIDIA profile</button></div>
         <p id="zarl-drs-result" aria-live="polite"></p>
 
@@ -64,6 +67,7 @@ export const utilitiesPage: Page = {
       </section>
     </div>`,
   mounted: () => {
+    mountReports()
     const output = document.getElementById('zarl-cache-results')!
     const scan = async (cleanup = false) => {
       output.textContent = cleanup ? 'Cleaning abandoned temporary writes…' : 'Inspecting…'
@@ -106,10 +110,21 @@ export const utilitiesPage: Page = {
     const editor = document.getElementById('zarl-env') as HTMLTextAreaElement
     let restore: (() => void) | undefined
     undo.onclick = () => { restore?.(); restore = undefined; undo.disabled = true }
-    for (const lite of [false, true]) for (const generated of [false, true]) {
-      action(lite ? (generated ? 'zarl-lite-fg' : 'zarl-lite') : (generated ? 'zarl-fg' : 'zarl-preset'), async () => {
+    for (const choice of ['auto','lite','lite-fg','preset','fg']) {
+      action('zarl-'+choice, async () => {
+        const hw=state.hardware
+        const plan=recommendation(hw?.vramBytes ?? 0, Number(document.getElementById('zarl-auto')?.dataset.ram), hw?.logicalCores ?? 0)
+        const auto=choice==='auto'
+        const lite=auto ? plan.lite : choice.startsWith('lite')
+        const generated=choice.endsWith('fg')
         const previousEnv = state.config.launch.customEnv ?? ''
         const profile = qualityProfile(previousEnv, generated, lite, (document.getElementById('city-direct') as HTMLInputElement).checked)
+        if (hw && hw.vendorId !== 0x10de) profile.settings.upscaler='fsr'
+        if (auto) {
+          profile.launch.cardBudget=plan.budget
+          profile.launch.subrenderWorkers=plan.workers
+          profile.launch.customEnv=profile.launch.customEnv?.replace('LARP_HOST_RAM_FLOOR_MB=1536','LARP_HOST_RAM_FLOOR_MB='+plan.floor)
+        }
         const launch = Object.fromEntries(Object.keys(profile.launch).map(key =>
           [key, state.config.launch[key as keyof Config['launch']]]))
         const settings = Object.fromEntries(Object.keys(profile.settings).map(key =>

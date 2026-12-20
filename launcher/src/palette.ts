@@ -37,12 +37,12 @@ export const CORE_TOKEN_KEYS = ['bg', 'surface', 'fg', 'accent'] as const
 export const PALETTE_PRESETS: PalettePreset[] = [
   {
     id: 'vice-city', backendPreset: 'vice-city', name: 'Graphite',
-    tagline: 'Charcoal and ice blue', scheme: 'dark',
+    tagline: 'Graphite and mint', scheme: 'dark',
     tokens: {
       bg: '#111317', 'bg-elevated': '#191c21', surface: '#22262d',
       'surface-hover': '#2b3038', border: '#30343c', 'border-strong': '#535e6e',
       fg: '#f2f4f8', 'fg-muted': '#b7bec9', 'fg-subtle': '#9aa4b2',
-      accent: '#a5ceff', 'accent-fg': '#10151c', ok: '#7cd5b0', warn: '#edbf75', danger: '#ff9298',
+      accent: '#78dfbf', 'accent-fg': '#10151c', ok: '#7cd5b0', warn: '#edbf75', danger: '#ff9298',
     },
   },
   {

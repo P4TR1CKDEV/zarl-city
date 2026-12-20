@@ -678,7 +678,7 @@ function mountShell(): void {
   app.innerHTML = `
     <div class="app-frame" id="app-frame">
       <div class="titlebar" data-tauri-drag-region>
-        <div class="city-caption" data-tauri-drag-region><span class="city-mark" aria-label="Z"></span>ZARL CITY</div>
+        <div class="city-caption" data-tauri-drag-region><span class="city-mark" aria-label="Z"></span>ZARL CITY <small class="preview-tag">0.8 PREVIEW</small></div>
         <div class="win-controls" role="group" aria-label="${tx('Window controls')}">
           <button type="button" class="win-btn" data-action="win-min" title="${tx('Minimize')}" aria-label="${tx('Minimize window')}">${icons.winMin}</button>
           <button type="button" class="win-btn" id="win-max-btn" data-action="win-max" title="${tx('Maximize')}" aria-label="${tx('Maximize window')}">${icons.winMax}</button>
@@ -688,7 +688,7 @@ function mountShell(): void {
 
       <div class="shell">
         <aside class="rail" aria-label="${tx('Launcher navigation')}">
-          <nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
+          <div class="rail-caption">WORKSPACE</div><nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
             ${Object.entries(pages).map(
               ([id, item]) => `
               <button type="button" class="nav-item" id="tab-${id}" role="tab"

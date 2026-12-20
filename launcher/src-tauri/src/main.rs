@@ -21,6 +21,7 @@ mod settings;
 mod shortcut;
 mod updater;
 mod window_state;
+mod preview;
 mod zarl;
 
 #[cfg(test)]
@@ -660,6 +661,12 @@ fn startup_failure(app: &AppHandle, error: anyhow::Error) {
 
 fn setup_launcher(app: &AppHandle) -> Result<()> {
     let base = platform::base_dir(&shortcut::launcher_path(app)?, || Ok(app.path().app_config_dir()?))?;
+    #[cfg(windows)]
+    let base = if !env!("CARGO_PKG_VERSION_PRE").is_empty() {
+        let isolated = base.join("preview-080");
+        std::fs::create_dir_all(&isolated)?;
+        isolated
+    } else { base };
     app.manage(Launcher::new(base));
     instance::enter(app)?;
     if platform::UPDATES { updater::cleanup_old_launcher(); }
@@ -702,6 +709,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             bootstrap,
+            preview::preview_sessions,
             zarl::zarl_cache,
             zarl::zarl_unclean,
             zarl::zarl_drs,

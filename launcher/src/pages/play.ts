@@ -1,3 +1,4 @@
+import { reportPanel, mountReports } from '../preview'
 import { backendText } from '../backend-text'
 import { icons, segmentedTitleControls } from '../controls'
 import { updateFrameMetrics } from '../frameMetrics'
@@ -289,12 +290,12 @@ function renderPlay(): string {
           </button>
         </div>
         <div id="quick-graphics-body">${renderQuickGraphicsInner()}</div>
-      </section>` : ''}
+      </section>${reportPanel}` : ''}
     </div>`
 }
 
 const playPage: Page = {
-  render: renderPlay, restoreFocus: true,
+  render: renderPlay, restoreFocus: true, mounted: mountReports,
   update() {
     if (showFirstRun()) updateFirstRunActions()
     updateFactsBar()

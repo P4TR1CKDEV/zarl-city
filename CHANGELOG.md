@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0-1 - Windows preview
+
+- Try the redesigned launcher, hardware-aware profile, F9 overlay and F10 Bench tab.
+- Record rendered frames, mark flicker and compare local runs. Play also saves a numeric session summary.
+- Test adaptive pipeline pacing and adjustable Lite RTGI memory. Keep stable and preview installations separate.
+- See the [preview guide](docs/PREVIEW_080.md) for testing and limitations.
+
 ## 0.7.8 - Selective pipeline startup and in-game cache counters
 
 - Play enables Lazy Pipeline Compilation once when the launcher finds an existing cache. You can turn it off again for a full warm-up.

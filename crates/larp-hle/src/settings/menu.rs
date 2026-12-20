@@ -66,8 +66,9 @@ const PICTURE_PAGE: usize = 0;
 const HDR_FX_PAGE: usize = 1;
 const UNTESTED_PAGE: usize = 2;
 const CONTROLS_PAGE: usize = 3;
-const PAGE_COUNT: usize = 4;
-const PAGE_NAMES: [&str; PAGE_COUNT] = ["Picture", "HDR & FX", "Untested", "Controls"];
+const BENCH_PAGE: usize = 4;
+const PAGE_COUNT: usize = 5;
+const PAGE_NAMES: [&str; PAGE_COUNT] = ["Picture", "HDR & FX", "Untested", "Controls", "Bench"];
 
 const AIM_SENS_STEPS: &[f32] = &[
     0.0004, 0.0006, 0.0008, 0.0010, 0.0012, 0.0015, 0.0018, 0.0022, 0.0026, 0.0030, 0.0040, 0.0050,
@@ -432,14 +433,14 @@ fn mouse(s: &mut State) -> bool {
     }
     let Some(slot) = row.checked_sub(MODERN_FIRST_CONTROL_ROW).filter(|&slot| slot < VISIBLE) else { return false };
     let index = s.menu.top[s.menu.page] + slot;
-    let len = if s.menu.page == CONTROLS_PAGE { control_rows().len() } else { on_page(s, s.menu.page).len() };
+    let len = if s.menu.page == BENCH_PAGE { 3 } else if s.menu.page == CONTROLS_PAGE { control_rows().len() } else { on_page(s, s.menu.page).len() };
     if index >= len || (!clicked && (!moved || s.menu.edit.is_some())) { return false; }
     if s.menu.cursor[s.menu.page] != index {
         fov::cancel(s);
         s.menu.edit = None;
         s.menu.cursor[s.menu.page] = index;
     }
-    if clicked && column >= f32::from(VALUE_AT) {
+    if clicked && (s.menu.page == BENCH_PAGE || column >= f32::from(VALUE_AT)) {
         if s.menu.edit.is_some() {
             act_on(s, RIGHT);
             act_on(s, CONFIRM);
@@ -692,6 +693,18 @@ fn act_on_controls(s: &mut State, act: u32) {
 
 fn act_on(s: &mut State, act: u32) {
     let page = s.menu.page;
+    if page == BENCH_PAGE {
+        let at = s.menu.cursor[page];
+        if act & UP != 0 { s.menu.cursor[page] = (at+2)%3; }
+        else if act & DOWN != 0 { s.menu.cursor[page] = (at+1)%3; }
+        else if act & (LEFT|PREV_PAGE) != 0 { s.menu.page = CONTROLS_PAGE; }
+        else if act & (RIGHT|NEXT_PAGE) != 0 { s.menu.page = 0; }
+        else if act & CONFIRM != 0 {
+            if at==2 { overlay::perf::toggle(); }
+            else { overlay::bench::command(at==1); }
+        }
+        return;
+    }
     if page == CONTROLS_PAGE {
         act_on_controls(s, act);
         return;
@@ -842,7 +855,7 @@ fn when_text(when: When) -> (&'static str, Tone) {
 }
 
 fn title_bar(page: usize) -> Row {
-    let mut title = vec![span(1, if overlay::modern() { "ZARL CITY" } else { "Settings" }, Tone::Heading)];
+    let mut title = vec![span(1, if overlay::modern() { "Z  /  CONTROL CENTER" } else { "Settings" }, Tone::Heading)];
     // Reserve two bracket columns per tab and one space after each.
     let mut column = COLUMNS - PAGE_NAMES.iter().map(|name| name.len() as u16 + 3).sum::<u16>();
     for (i, name) in PAGE_NAMES.iter().enumerate() {
@@ -867,7 +880,7 @@ const LIMITER_AT: u16 = 10;
 /// the title on every page, so opening F10 says what to change.
 fn limiter_row() -> Row {
     let (text, tone) = advisor::limiter();
-    row(Band::Plain, vec![span(1, "Limiter:", Tone::Dim), span(LIMITER_AT, text, tone)])
+    row(Band::Plain, vec![span(1, "Limit", Tone::Dim), span(LIMITER_AT, text, tone)])
 }
 
 fn header(page: usize) -> Vec<Row> {
@@ -875,8 +888,8 @@ fn header(page: usize) -> Vec<Row> {
     if overlay::modern() {
         rows.push(row(Band::Ribbon, vec![
             span(1, overlay::perf::header(), Tone::Heading),
-            span(49, "LIGHTING", Tone::Dim),
-            span(60, overlay::perf::lighting_label(), Tone::Rgb([66,238,242])),
+            span(35, overlay::bench::status(), Tone::Value),
+            span(60, overlay::perf::lighting_label(), Tone::Rgb([111,226,188])),
         ]));
     }
     rows.push(limiter_row());
@@ -1089,6 +1102,32 @@ fn show(s: &mut State) {
     let page = s.menu.page;
     s.menu.limiter_seen = advisor::generation();
     let mut previous = s.menu.slider.take();
+    if page == BENCH_PAGE {
+        let mut rows = header(page);
+        rows.push(row(Band::Plain,vec![span(1,"Performance capture   /   Rendered frames only",Tone::Heading)]));
+        rows.push(rule());
+        for (i,(label,key)) in [("Start or stop a 60 second run","Ctrl + F9"),("Mark texture flicker during a run","Shift + F9"),("Cycle performance overlay","F9")].iter().enumerate() {
+            rows.push(row(if i==s.menu.cursor[page]{Band::Selected}else{Band::Plain},
+                vec![span(1,*label,Tone::Text),span(54,*key,Tone::Value)]));
+        }
+        rows.push(rule());
+        let [loaded,built,skipped]=larp_gpu::pipeline::preview_counts();
+        let (hits,misses)=larp_gpu::shader_cache::stats();
+        let (pool,evictions)=larp_gpu::pager::preview_pool();
+        for (key,value) in [
+            ("Recording",overlay::bench::status()),
+            ("Pipelines",format!("{loaded} loaded / {built} built / {skipped} skipped")),
+            ("Shader cache",format!("{hits} hits / {misses} misses")),
+            ("Streaming",format!("{pool} MiB committed / {evictions} warm evictions")),
+            ("Memory pressure",format!("Level {}",larp_gpu::cardmem::pressure_level())),
+        ] {
+            rows.push(row(Band::Plain,vec![span(1,key,Tone::Dim),span(20,value,Tone::Value)]));
+        }
+        rows.push(rule());
+        rows.push(row(Band::Plain,vec![span(1,"Close F10 and repeat the same route. Refresh Benchmark in Play.",Tone::Dim)]));
+        overlay::show(Panel { columns:COLUMNS,rows });
+        return;
+    }
     if page == CONTROLS_PAGE {
         show_controls(s);
         return;
@@ -1329,11 +1368,11 @@ mod tests {
 
     #[test]
     fn title_tabs_fit_with_room_between_spans_on_every_page() {
-        let names = ["Picture", "HDR & FX", "Untested", "Controls"];
+        let names = ["Picture", "HDR & FX", "Untested", "Controls", "Bench"];
         for page in 0..names.len() {
             let title = title_bar(page);
             assert_eq!(title.spans.len(), names.len() + 1);
-            assert_eq!(title.spans[0].text, if overlay::modern() { "ZARL CITY" } else { "Settings" });
+            assert_eq!(title.spans[0].text, if overlay::modern() { "Z  /  CONTROL CENTER" } else { "Settings" });
             let mut end = 0;
             for span in &title.spans {
                 assert!(span.column > end, "{span:?}");
@@ -1357,19 +1396,19 @@ mod tests {
     fn page_keys_and_arrows_wrap_and_preserve_scroll_positions() {
         let mut s = menu_with_options();
         assert_eq!(s.menu.page, 0);
-        for page in 0..4 {
+        for page in 0..PAGE_COUNT {
             assert_eq!(s.menu.page, page);
             assert_eq!((s.menu.cursor[page], s.menu.top[page]), (0, 0));
             act_on(&mut s, UP);
-            assert!(s.menu.top[page] > 0);
+            if page==BENCH_PAGE { assert_eq!(s.menu.cursor[page],2); } else { assert!(s.menu.top[page] > 0); }
             act_on(&mut s, NEXT_PAGE);
         }
         assert_eq!(s.menu.page, 0);
         let positions = (s.menu.cursor, s.menu.top);
         for (action, order) in [
-            (PREV_PAGE, [3, 2, 1, 0]),
-            (RIGHT, [1, 2, 3, 0]),
-            (LEFT, [3, 2, 1, 0]),
+            (PREV_PAGE, [4, 3, 2, 1, 0]),
+            (RIGHT, [1, 2, 3, 4, 0]),
+            (LEFT, [4, 3, 2, 1, 0]),
         ] {
             for page in order {
                 act_on(&mut s, action);
@@ -1804,7 +1843,7 @@ mod tests {
     fn the_limiter_row_fits_and_follows_the_advisor() {
         let r = limiter_row();
         assert_eq!(r.band, Band::Plain);
-        assert_eq!(r.spans[0].text, "Limiter:");
+        assert_eq!(r.spans[0].text, "Limit");
         assert!(1 + r.spans[0].text.len() < usize::from(LIMITER_AT));
         assert_eq!(r.spans[1].column, LIMITER_AT);
         // Every summary the advisor makes fits the menu's width.
