@@ -471,9 +471,9 @@ async fn import_runtime(
 }
 
 #[tauri::command]
-async fn check_update() -> Reply<updater::UpdateInfo> {
+async fn check_update(preview: Option<bool>) -> Reply<updater::UpdateInfo> {
     platform::authorize_update()?;
-    async_runtime::spawn_blocking(|| reply(updater::check()))
+    async_runtime::spawn_blocking(move || reply(updater::check(preview.unwrap_or(false))))
         .await
         .map_err(|error| error.to_string())?
 }
@@ -492,12 +492,14 @@ async fn install_update(
     state: State<'_, Launcher>,
     larp_exe: PathBuf,
     version: Option<String>,
+    preview: Option<bool>,
+    expected: Option<String>,
 ) -> Reply<updater::UpdateInfo> {
     platform::authorize_update()?;
     let state = state.inner().clone();
     async_runtime::spawn_blocking(move || {
         reply(freeze_for_update(&state, || {
-            updater::install_and_restart(&app, &state.base, &larp_exe, version.as_deref())
+            updater::install_and_restart(&app, &state.base, &larp_exe, version.as_deref(), preview.unwrap_or(false), expected.as_deref())
         }))
     })
     .await

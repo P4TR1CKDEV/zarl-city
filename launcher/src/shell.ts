@@ -1,10 +1,11 @@
+import { reportPanel, mountReports } from './preview'
 import { requiredSetupFailure, syncRunnerControls } from './runner-settings'
 import { utilitiesPage, refreshRecoveryBanner, safeStartConfig } from './zarl'
 import { actionbar, requestPlayAfterFocus, updateActionbar, updateTopbarLiveChip } from './actionbar'
 import { applyGraphicsPreset } from './graphics-presets'
 import { handleFitAction } from './vram-fit'
 import { setPlayWhenDone } from './preparation'
-import { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu } from './updates'
+import { changeChannel, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu } from './updates'
 import { icons, pathsReady } from './controls'
 import { flashCopied, renderNotice, setNotice, updateSyncPill } from './feedback'
 import { setLanguage, t } from './i18n'
@@ -67,18 +68,19 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 
 const pages: Record<Tab, { label: string; icon: string; page: Page }> = {
   Play: { label: 'Play', icon: icons.play, page: playPage },
+  Utilities: { label: 'Utilities', icon: icons.shieldCheck, page: utilitiesPage },
+  Bench: { label: 'Benchmark', icon: icons.console, page: {render: () => reportPanel, mounted: mountReports} },
   Settings: { label: 'Settings', icon: icons.settings, page: settingsPage },
   Saves: { label: 'Saves', icon: icons.folder, page: savesPage },
   Mods: { label: 'Mods', icon: icons.mods, page: modsPage },
   System: { label: 'System', icon: icons.setup, page: systemPage },
   Logs: { label: 'Logs', icon: icons.console, page: logsPage },
-  Utilities: { label: 'Utilities', icon: icons.shieldCheck, page: utilitiesPage },
 }
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
 function getPageTitleHtml(): string {
-  return esc(state.tab === 'Play' ? playHeading()[0] : t(state.tab))
+  return esc(state.tab === 'Play' ? playHeading()[0] : state.tab === 'Bench' ? t('Benchmark') : t(state.tab))
 }
 
 function getTopbarSubtitle(): string {
@@ -94,6 +96,7 @@ function getTopbarSubtitle(): string {
       return t('Changes apply the next time you play.')
     case 'Saves':
       return t('ZARL CITY backs up your saves before every import or update.')
+    case 'Bench': return 'Record a route in game, then refresh to compare recent runs.'
     case 'Logs':
     case 'Utilities':
       return ''
@@ -407,6 +410,7 @@ function normalizeTab(value: string): Tab {
     case 'Saves':
     case 'Mods':
     case 'System':
+    case 'Bench':
     case 'Utilities':
     case 'Logs': return value
     default: return 'Play'
@@ -678,7 +682,7 @@ function mountShell(): void {
   app.innerHTML = `
     <div class="app-frame" id="app-frame">
       <div class="titlebar" data-tauri-drag-region>
-        <div class="city-caption" data-tauri-drag-region><span class="city-mark" aria-label="Z"></span>ZARL CITY <small class="preview-tag">0.8 PREVIEW</small></div>
+        <div class="city-caption" data-tauri-drag-region><span class="city-mark" aria-label="Z"></span>ZARL CITY <small class="preview-tag">PREVIEW 02</small></div>
         <div class="win-controls" role="group" aria-label="${tx('Window controls')}">
           <button type="button" class="win-btn" data-action="win-min" title="${tx('Minimize')}" aria-label="${tx('Minimize window')}">${icons.winMin}</button>
           <button type="button" class="win-btn" id="win-max-btn" data-action="win-max" title="${tx('Maximize')}" aria-label="${tx('Maximize window')}">${icons.winMax}</button>
@@ -688,7 +692,7 @@ function mountShell(): void {
 
       <div class="shell">
         <aside class="rail" aria-label="${tx('Launcher navigation')}">
-          <div class="rail-caption">WORKSPACE</div><nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="${tx('Primary views')}">
+          <nav class="rail-nav" role="tablist" aria-orientation="horizontal" aria-label="${tx('Primary views')}">
             ${Object.entries(pages).map(
               ([id, item]) => `
               <button type="button" class="nav-item" id="tab-${id}" role="tab"
@@ -748,6 +752,9 @@ function mountShell(): void {
     setPlayWhenDone((event.target as HTMLInputElement).checked)
     updateChrome()
   }
+  el<HTMLSelectElement>('update-channel')?.addEventListener('change', event => {
+    void changeChannel((event.currentTarget as HTMLSelectElement).value === 'preview')
+  })
   el('update-menu')!.addEventListener('beforetoggle', drawUpdateUi)
   void refreshRecoveryBanner().catch(error => setNotice(error, true))
   for (const menu of app.querySelectorAll<HTMLElement>('.action-menu')) {

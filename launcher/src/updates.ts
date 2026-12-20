@@ -39,6 +39,14 @@ function updateMenu(): string {
       ${state.boot.platform?.updateMode === 'manual' ? `
       <p>${tx('Download {0} and extract it into a new folder.', state.boot.platform.archive)}</p>
       <button type="button" data-action="open-link" data-link="releases">${icons.download}${tx('Open releases')}</button>` : `
+      <div class="channel-field">
+        <label for="update-channel">Update channel</label>
+        <select id="update-channel" class="select-native" aria-describedby="channel-hint">
+          <option value="stable">Stable</option>
+          <option value="preview">Preview</option>
+        </select>
+        <small id="channel-hint"></small>
+      </div>
       <button type="button" data-action="review-update" id="menu-update" hidden></button>
       <button type="button" data-action="check-update" id="menu-check">${icons.refresh}${tx('Check for updates')}</button>
       <button type="button" data-action="previous-versions" id="menu-versions">${icons.revert}${tx('Other versions')}</button>
@@ -63,6 +71,15 @@ function drawUpdateUi(): void {
       ${available ? `<span class="compact-update">${icons.download}<bdi dir="ltr">v${esc(available.latestVersion)}</bdi></span>` : ''}`
     rail.title = `ZARL v${version} · ${available ? t('Update v{0}', available.latestVersion) : label}`
     rail.setAttribute('aria-label', rail.title)
+  }
+  const channel = el<HTMLSelectElement>('update-channel')
+  if (channel) {
+    channel.value = state.previewUpdates ? 'preview' : 'stable'
+    channel.disabled = state.updateChecking || updateBusy()
+    const hint = el('channel-hint')
+    if (hint) hint.textContent = state.previewUpdates
+      ? 'Test builds from GitHub. You review each update before installation.'
+      : 'Receive future stable builds. Use Other versions to roll back. Older launchers may lack this selector.'
   }
   const review = el<HTMLButtonElement>('menu-update')
   if (review) {
@@ -141,7 +158,7 @@ async function checkForUpdates(manual: boolean): Promise<void> {
   if (manual) showCheckResult(t('Checking…'), false, true)
   drawUpdateUi()
   try {
-    const info = await invoke<UpdateInfo>('check_update')
+    const info = await invoke<UpdateInfo>('check_update', { preview: !!state.previewUpdates })
     state.updateInfo = info
     if (!state.dismissedVersion) {
       try { state.dismissedVersion = localStorage.getItem(laterKey) ?? '' } catch { /* session only */ }
@@ -155,6 +172,24 @@ async function checkForUpdates(manual: boolean): Promise<void> {
     state.updateChecking = false
     drawUpdateUi()
   }
+}
+
+async function changeChannel(preview: boolean): Promise<void> {
+  if (state.updateChecking || updateBusy() || preview === state.previewUpdates) {
+    drawUpdateUi()
+    return
+  }
+  try {
+    localStorage.setItem('zarl.updateChannel', preview ? 'preview' : 'stable')
+  } catch {
+    drawUpdateUi()
+    setNotice('Unable to save the update channel.', true)
+    return
+  }
+  state.previewUpdates = preview
+  state.updateInfo = undefined
+  state.dismissedVersion = ''
+  await checkForUpdates(true)
 }
 
 function guardRepeat(event: KeyboardEvent): void {
@@ -299,7 +334,7 @@ async function installUpdate(version?: string): Promise<void> {
   views.updateChrome()
   try {
     await flushPendingWrites()
-    await invoke<UpdateInfo>('install_update', { larpExe: state.config.paths.larpExe, version: version ?? null })
+    await invoke<UpdateInfo>('install_update', { larpExe: state.config.paths.larpExe, version: version ?? null, preview: !version && !!state.previewUpdates, expected: version ? null : state.updateInfo?.latestVersion })
   } catch (error) {
     setUpdateEditingLocked(false)
     state.updateProgress = undefined
@@ -308,4 +343,4 @@ async function installUpdate(version?: string): Promise<void> {
   }
 }
 
-export { checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu }
+export { changeChannel, checkForUpdates, dismissUpdate, drawUpdateUi, guardRepeat, showPreviousVersions, showUpdate, updateLocksClose, updateMenu }

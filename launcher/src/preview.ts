@@ -10,6 +10,28 @@ export const reportPanel = `<section class="bench-panel">
   <div class="bench-keys"><span><kbd>Ctrl + F9</kbd> Record for 60 s or stop</span><span><kbd>Shift + F9</kbd> Mark flicker during a run</span><span><kbd>F10</kbd> Control center</span></div>
 </section>`
 
+export async function mountRecommendation() {
+  const auto = document.querySelector<HTMLButtonElement>('#zarl-auto')
+  if (!auto) return
+  try {
+    const [ram] = await invoke<[number, unknown, unknown]>('preview_sessions')
+    if (!auto.isConnected) return
+    const hw = state.hardware
+    const plan = recommendation(hw?.vramBytes ?? 0, ram, hw?.logicalCores ?? 0)
+    if (auto) {
+      auto.dataset.ram = String(ram)
+      auto.disabled = !hw?.vramBytes || !ram
+      auto.textContent = auto.disabled ? 'Hardware unavailable' : 'Apply recommended · ' + plan.label
+    }
+    const summary = document.getElementById('plan-summary')
+    if (summary && hw?.vramBytes && ram) summary.textContent = [
+      hw.gpu, Math.round(hw.vramBytes/2**30)+' GB VRAM', Math.round(ram/1024)+' GB RAM',
+      plan.budget + ' MiB video limit', plan.workers+' render workers',
+      hw.vendorId === 0x10de ? 'DLSS Quality' : 'FSR Quality'
+    ].join('  ·  ')
+  } catch { auto.textContent='Hardware unavailable' }
+}
+
 export function mountReports() {
   const box = document.getElementById('bench-history')
   const button = document.querySelector<HTMLButtonElement>('#bench-read')
@@ -28,20 +50,6 @@ export function mountReports() {
           session.hitches+' hitches ≥250 ms',session.device_errors+' GPU error messages',
           ...(session.discards ? ['Texture initialization observed'] : [])].join(' · ')
       }
-      const hw = state.hardware
-      const plan = recommendation(hw?.vramBytes ?? 0, ram, hw?.logicalCores ?? 0)
-      const auto = document.querySelector<HTMLButtonElement>('#zarl-auto')
-      if (auto) {
-        auto.dataset.ram = String(ram)
-        auto.disabled = !hw?.vramBytes || !ram
-        auto.textContent = auto.disabled ? 'Hardware unavailable' : 'Apply recommended · ' + plan.label
-      }
-      const summary = document.getElementById('plan-summary')
-      if (summary && hw?.vramBytes && ram) summary.textContent = [
-        hw.gpu, Math.round(hw.vramBytes/2**30)+' GB VRAM', Math.round(ram/1024)+' GB RAM',
-        plan.budget + ' MiB video limit', plan.workers+' render workers',
-        hw.vendorId === 0x10de ? 'DLSS Quality' : 'FSR Quality'
-      ].join('  ·  ')
       const runs = raw.flatMap(s => parseSession(s) ?? [])
       const [r, last] = runs
       if (!r) {

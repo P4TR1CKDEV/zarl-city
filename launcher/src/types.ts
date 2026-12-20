@@ -15,7 +15,7 @@ export type Language =
   | 'tr'
   | 'ja'
   | 'ko'
-export type Tab = 'Play' | 'Settings' | 'Saves' | 'Mods' | 'System' | 'Logs' | 'Utilities'
+export type Tab = 'Play' | 'Settings' | 'Saves' | 'Mods' | 'System' | 'Logs' | 'Utilities' | 'Bench'
 export type ProcessKind = 'play' | 'shaders' | 'profile'
 export type SettingsTab = 'graphics' | 'upscaling' | 'quality' | 'effects' | 'keybinds' | 'controller' | 'game' | 'folders' | 'advanced' | 'experimental'
 export type SprintMode = 'click' | 'hold' | 'tap' | 'holda'
@@ -117,7 +117,7 @@ export interface PlatformFacts {
 export interface Config {
   linux?: LinuxOptions
   rememberWindowState: boolean
-  cacheStartupApplied?: boolean
+  localShaderCache?: boolean
   paths: Paths
   launch: LaunchOptions
   theme: Theme

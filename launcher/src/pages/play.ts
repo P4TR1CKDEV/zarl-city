@@ -1,4 +1,3 @@
-import { reportPanel, mountReports } from '../preview'
 import { backendText } from '../backend-text'
 import { icons, segmentedTitleControls } from '../controls'
 import { updateFrameMetrics } from '../frameMetrics'
@@ -280,7 +279,17 @@ function renderPlay(): string {
         </dl>
       </div>
 
-      ${!setup ? `<section class="quick-card" aria-label="${tx('Quick graphics settings')}">
+      ${!setup ? `<div class="launch-layout">
+      <aside class="launch-tools">
+        <h2>Local shaders</h2>
+        <p id="local-cache-status" aria-live="polite"></p>
+        <button type="button" class="btn primary" data-process="shaders" id="build-local">Build shaders</button>
+        <button type="button" class="link-btn" data-tab="Utilities">Inspect cache</button>
+        <div class="launch-guide"><h2>In game</h2>
+        <div><kbd>F9</kbd> Performance</div><div><kbd>F10</kbd> Control center</div><div><kbd>Ctrl + F9</kbd> Record a run</div>
+        <button type="button" class="link-btn" data-tab="Bench">Benchmark history →</button></div>
+      </aside>
+      <section class="quick-card" aria-label="${tx('Quick graphics settings')}">
         <div class="section-head">
           <h2 class="section-title">${tx('Graphics')}</h2>
           <span id="settings-sync-pill" class="sync-pill" role="status" hidden></span>
@@ -290,13 +299,25 @@ function renderPlay(): string {
           </button>
         </div>
         <div id="quick-graphics-body">${renderQuickGraphicsInner()}</div>
-      </section>${reportPanel}` : ''}
+      </section></div>` : ''}
     </div>`
 }
 
+function updateLocalCache() {
+  const button = document.querySelector<HTMLButtonElement>('#build-local')
+  const status = el('local-cache-status')
+  if (!button || !status) return
+  button.disabled = !!state.process?.active || state.starting || state.runtimeBusy || state.updateInstalling
+  status.textContent = shadersReady() ? 'Preparation complete for these settings.'
+    : hasExistingCache() ? 'Cache detected. Run preparation to check missing entries.'
+    : 'Compile on this PC. First preparation can take several minutes.'
+  status.title = state.config.paths.cacheDir
+}
+
 const playPage: Page = {
-  render: renderPlay, restoreFocus: true, mounted: mountReports,
+  render: renderPlay, restoreFocus: true, mounted: updateLocalCache,
   update() {
+    updateLocalCache()
     if (showFirstRun()) updateFirstRunActions()
     updateFactsBar()
     const quick = el('quick-graphics-body')

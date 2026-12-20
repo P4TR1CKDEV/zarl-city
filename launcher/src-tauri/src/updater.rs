@@ -295,12 +295,9 @@ fn append_suffix(path: &Path, suffix: &str) -> PathBuf {
     PathBuf::from(os)
 }
 
-pub fn check() -> Result<UpdateInfo> {
-    check_source(Source::GitHub)
-}
-
-fn check_source(source: Source) -> Result<UpdateInfo> {
-    history::release(source, None)
+pub fn check(preview: bool) -> Result<UpdateInfo> {
+    if preview { history::preview(Source::GitHub) }
+    else { history::release(Source::GitHub, None) }
 }
 
 fn emit_progress(app: &AppHandle, stage: &str, message: impl Into<String>, bytes: u64, total: Option<u64>) {
@@ -733,11 +730,15 @@ impl UpdateTarget<'_> {
 }
 
 /// Resolve the selected tag again. Only the official release hosts determine what to install.
-pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, version: Option<&str>) -> Result<UpdateInfo> {
+pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, version: Option<&str>, preview: bool, expected: Option<&str>) -> Result<UpdateInfo> {
     let info = match version {
         Some(tag) => history::rollback(tag)?,
-        None => check()?,
+        None => check(preview)?,
     };
+    if version.is_none() {
+        ensure!(expected == Some(info.latest_version.as_str()),
+            "Release changed since review. Check for updates again.");
+    }
     if version.is_none() && !info.update_available {
         bail!("ZARL v{} is already up to date", info.current_version);
     }
@@ -1420,13 +1421,7 @@ mod tests {
         let path = std::env::var_os("ZARL_RELEASE_ZIP").unwrap();
         let shaders = shader_inventory(File::open(&path).unwrap()).unwrap();
         assert!(!shaders.is_empty());
-        // Windows numeric resources omit the prerelease suffix. Keep the
-        // stable feed strict and check the full string resource separately.
-        let numeric = CURRENT_VERSION.split('-').next().unwrap();
-        let tag = format!("v{numeric}");
-        let package = install::unpack(File::open(path).unwrap(), Some(&tag)).unwrap();
-        if numeric != CURRENT_VERSION {
-            package.check_preview_version(CURRENT_VERSION);
-        }
+        let tag = format!("v{CURRENT_VERSION}");
+        install::unpack(File::open(path).unwrap(), Some(&tag)).unwrap();
     }
 }

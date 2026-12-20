@@ -11,6 +11,7 @@ export default {
   "Use cache": "Использовать кэш",
   "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "Совместимые записи будут использованы повторно. Недостающие шейдеры и конвейеры будут скомпилированы по мере необходимости.",
   "Graphite": "Графит",
+  "Benchmark": "Тест производительности",
   "Graphite and mint": "Графит и мята",
   "Lite RTGI": "Lite RTGI",
   "Full RT": "Full RT",

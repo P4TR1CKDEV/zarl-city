@@ -204,8 +204,8 @@ pub struct Config {
     pub language: String,
     #[serde(rename = "rememberWindowState")]
     pub remember_window_state: bool,
-    #[serde(rename = "cacheStartupApplied", skip_serializing_if = "std::ops::Not::not")]
-    pub cache_startup_applied: bool,
+    #[serde(rename = "localShaderCache", skip_serializing_if = "std::ops::Not::not")]
+    pub local_shader_cache: bool,
 }
 
 impl Default for Config {
@@ -218,7 +218,7 @@ impl Default for Config {
             theme: Theme::default(),
             language: default_language(),
             remember_window_state: true,
-            cache_startup_applied: false,
+            local_shader_cache: false,
         }
     }
 }
@@ -255,7 +255,7 @@ impl Config {
                 saved = Self::read_saved(&parent.with_file_name("app.skuza.vodka"))?;
             }
             if let Some(config) = &mut saved {
-                // Keep cache and game paths. The stable engine lacks the Bench tab.
+                // Keep game paths. The stable engine lacks the Bench tab.
                 if let Ok(exe) = env::current_exe() {
                     let sibling = exe.with_file_name("zarl.exe");
                     if sibling.is_file() { config.paths.larp_exe = sibling; }
@@ -264,7 +264,7 @@ impl Config {
             }
         }
         if saved.is_none() && base.ends_with("app.zarl.city") {
-            // Keep the old installation intact and reuse its explicit save/cache paths.
+            // Preserve game and save selections. The cache migration runs below.
             saved = Self::read_saved(&base.with_file_name("app.skuza.vodka"))?;
             imported = saved.is_some();
         }
@@ -278,7 +278,16 @@ impl Config {
                 let mut dirty = crate::platform::migrate_core(&mut config.paths, beside.as_deref()) || imported;
                 #[cfg(windows)]
                 {
-                    dirty |= crate::cache_discovery::configure(&mut config, base);
+                    if crate::cache_discovery::configure(&mut config, base) {
+                        // A side-by-side upgrade can inherit the previous preview's engine.
+                        if base.ends_with("preview-080")
+                            && let Some(sibling) = beside.as_ref().map(|dir| dir.join("zarl.exe"))
+                            && sibling.is_file()
+                        {
+                            config.paths.larp_exe = sibling;
+                        }
+                        dirty = true;
+                    }
                 }
                 let workers = config.launch.subrender_workers;
                 if workers != 0 && !(5..=8).contains(&workers) {

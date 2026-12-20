@@ -1,0 +1,100 @@
+/* Horizontal workspace. Navigation scrolls independently at high zoom. */
+#app-frame .shell {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+}
+#app-frame .rail {
+  container-type:normal;
+  display:flex; flex-direction:row; align-items:center;
+  height:auto; min-height:52px; padding:0 18px; gap:16px;
+  border:0; border-block-end:1px solid var(--border); overflow:visible;
+  background:var(--bg);
+}
+#app-frame .rail-nav {
+  min-width:0; flex:1 1 auto; flex-direction:row; align-items:center;
+  overflow-x:auto; overflow-y:hidden; margin:0; gap:3px; scrollbar-width:thin;
+}
+#app-frame .nav-item {
+  flex:0 0 auto; width:auto; height:51px; border-radius:0; gap:7px;
+  padding:0 12px; font-size:13px; white-space:nowrap;
+}
+#app-frame .nav-item > svg {width:16px;height:16px}
+#app-frame .nav-label,#app-frame .rail-update-label {
+  display:block; clip-path:none; position:static; width:auto; height:auto; overflow:visible;
+}
+#app-frame .nav-item[aria-selected=true] {
+  color:var(--accent); background:transparent;
+  box-shadow:inset 0 -2px var(--accent);
+}
+#app-frame .nav-item:hover:not([aria-selected=true]) {background:var(--surface)}
+#app-frame .rail-footer {
+  flex:none; flex-direction:row; align-items:center; gap:6px;
+  padding:0 0 0 12px; border:0; border-inline-start:1px solid var(--border);
+}
+#app-frame .city-support { padding:6px; min-width:30px; justify-content:center }
+#app-frame .city-support span,#app-frame .compact-update {display:none}
+#app-frame .rail-update-btn {
+  flex-flow:row nowrap; width:auto; padding-inline:10px;
+  background:var(--surface); color:var(--fg); white-space:nowrap; font-size:12px;
+}
+#app-frame .rail-update-btn.has-update {background:var(--accent);color:var(--accent-fg)}
+#app-frame .rail-update-btn.has-update .rail-update-ver {display:none}
+#app-frame .rail-update-btn::after {content:"⌄"; padding-bottom:3px}
+#app-frame #update-menu {
+  inset:auto; inset-inline-end:16px; top:calc(var(--titlebar-height) + 48px);
+  margin:0; width:min(350px,90vw); max-height:calc(100vh - 108px); overflow:auto;
+  padding:14px; border:1px solid var(--border-strong); border-radius:10px;
+  background:var(--bg-elevated); color:var(--fg); box-shadow:0 14px 48px #0005;
+}
+.channel-field {display:grid; gap:9px; margin:8px 0; padding:14px 10px; border-block:1px solid var(--border)}
+.channel-field label {font-weight:650}
+.channel-field select {width:100%; min-height:36px; padding-inline:10px; appearance:auto; background:var(--surface); color:var(--fg)}
+.channel-field small {font-size:12px; line-height:1.5; color:var(--fg-muted)}
+#app-frame .canvas-inner {max-width:1380px; padding:26px clamp(18px,4vw,58px)}
+#app-frame .page-head {margin-bottom:22px; border:0; padding:0}
+#app-frame .page-title {font-weight:550; letter-spacing:-.04em}
+#app-frame .launch-layout {
+  display:grid; grid-template-columns:minmax(235px, 27%) minmax(0,1fr); gap:clamp(20px,3vw,42px);
+  align-items:start;
+}
+.launch-tools {display:grid; gap:12px; padding:20px; border:1px solid var(--border); background:var(--bg); border-radius:10px}
+.launch-tools h2,.launch-tools p {margin:0}
+.launch-tools h2 {font-size:17px; font-weight:600}
+.launch-tools p,.launch-guide div {font-size:13px; line-height:1.5; color:var(--fg-muted)}
+.launch-tools .link-btn {justify-self:start}
+.launch-tools .btn {min-height:40px}
+.launch-guide {display:grid;gap:11px;border-top:1px solid var(--border);padding-top:16px;margin-top:6px}
+.launch-guide div {display:flex; justify-content:space-between; align-items:center; gap:6px}
+.launch-guide kbd {font:600 12px var(--font-sans);color:var(--fg)}
+#app-frame .quick-card {min-width:0;padding:0}
+#app-frame .quick-grid {grid-template-columns:1fr;border:0; border-radius:0; background:var(--border)}
+#app-frame .quick-item {padding:13px 0;gap:12px}
+#app-frame .quick-card .section-head {padding-bottom:15px; border-bottom:1px solid var(--border); margin:0; flex-wrap:wrap}
+#app-frame .zarl-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:24px }
+#app-frame .zarl-tools > section {min-width:0; padding:18px; border:1px solid var(--border); border-radius:9px; background:var(--bg)}
+#app-frame .zarl-tools > .bench-panel {grid-column:1/-1;order:5}
+#app-frame .zarl-tools > .zarl-card:first-child {grid-column:1/-1}
+#app-frame .zarl-tools > .zarl-card:last-child {grid-column:1/-1}
+#app-frame .settings-tools {padding:12px; border-radius:8px; margin-bottom:16px}
+#app-frame .actionbar {padding-inline:clamp(16px,3vw,40px)}
+#app-frame .zarl-recovery {inset-inline:20px}
+#bench-last:not(:empty) {background:var(--surface); padding:14px; margin-bottom:16px; border-radius:6px}
+@media(max-width:1150px) {
+  #app-frame .nav-item > svg,#app-frame .rail-update-ver {display:none}
+  #app-frame .nav-item {padding-inline:9px}
+  #app-frame .rail {gap:6px; padding-inline:10px}
+}
+@media(max-width:880px) {
+  #app-frame .launch-layout,#app-frame .zarl-tools {grid-template-columns:1fr}
+  #app-frame .nav-item {padding-inline:7px; font-size:12px}
+  .launch-tools {grid-template-columns:1fr auto; align-items:center; padding:14px}
+  .launch-tools p {grid-row:2}
+  .launch-guide {display:none}
+  #app-frame .rail-footer {padding-inline-start:4px}
+  #app-frame .canvas-inner {padding:18px}
+}
+@media(max-width:570px) {
+  .launch-tools {grid-template-columns:1fr}
+  #app-frame .rail-update-btn {padding:6px}
+}
+.cache-location { overflow-wrap:anywhere; color:var(--fg); user-select:text }

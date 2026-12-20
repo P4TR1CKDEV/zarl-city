@@ -1,10 +1,10 @@
 # ZARL CITY | Graphite
 
-For 0.8.0-1 see the [preview test guide](PREVIEW_080.md).
+For 0.8.0-2 see the [preview test guide](PREVIEW_080.md).
 
 [GitHub releases](https://github.com/P4TR1CKDEV/zarl-city/releases) · [Support ZARL on Ko-fi](https://ko-fi.com/zarlcity)
 
-Use Updates in the sidebar to check for a newer stable release. The app verifies the ZIP checksum, build IDs and launcher version before installation. On first run, it imports previous launcher settings if available. Keep your original data and cache folders.
+Use Updates in the top navigation to select Stable or Preview and check for a newer build. The app verifies the ZIP checksum, build IDs and launcher version before installation. On first run, it imports previous launcher settings if available. Keep your original data and cache folders.
 
 Start ZARL CITY.exe. In Settings, open Folders and select the directory containing
 `game_scarlett_master.exe`. The game is not included. Keep the engine and
@@ -43,25 +43,15 @@ for the old layout. On a GPU removal, reset or hang exit code, the launcher
 disables frame generation for the next Play session without changing the
 saved setting. A repeated GPU failure arms recovery again.
 
-## Reusing shaders and pipelines on Windows
+## Building shaders and pipelines on Windows
 
-At startup, ZARL CITY checks the configured cache for shader and pipeline files.
-For the default location, the launcher also checks previous VODKA settings,
-the roaming cache and common portable install folders. It prefers caches with
-both types and samples filenames to estimate which has more entries. A custom
-location stays selected. The launcher uses one directory in place and does
-not merge, move or clear caches.
-
-Choose **Use cache** during initial setup, or **Play** on an existing install.
-**Cache detected** means the launcher recognized cache entries. The engine
-checks individual shader keys, file integrity and driver acceptance on use.
-A new GPU, driver or graphics configuration can still require compilation.
-**Prepare & play** remains available for an optional complete scan.
-
-Starting with 0.7.8, detecting a cache enables **Lazy Pipeline Compilation**
-once. Play still prepares essential pipelines and defers other graphics work
-until needed. This can cause a hitch on first use. Turn the setting off if
-you prefer a full warm-up.
+Preview 2 selects a fresh local cache once. The previous installation's cache
+is left in place. The launcher never searches other installations for prepared
+shader translations or driver blobs. Select **Play → Build shaders** to prepare
+the configured cache using this PC. First preparation can take a while and
+some pipelines still build in gameplay. Reuse compatible files on repeat runs.
+Use Utilities to inspect the cache folder. A driver or graphics change can
+require rebuilding entries. Local preparation does not guarantee higher FPS.
 
 **Pipeline queue** starts at zero for each batch. The counters below it cover
 the whole session. **Loaded** counts accepted pipeline blobs, **Skipped**

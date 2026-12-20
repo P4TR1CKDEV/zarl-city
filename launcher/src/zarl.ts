@@ -6,7 +6,7 @@ import { setNotice } from './feedback'
 import { type Page } from './views'
 import { type Config } from './types'
 import { applyPreset } from './graphics-presets'
-import { reportPanel, mountReports } from './preview'
+import { mountRecommendation } from './preview'
 import { qualityProfile, recommendation } from './quality'
 
 
@@ -50,13 +50,12 @@ export const utilitiesPage: Page = {
         <p class="zarl-muted">All profiles keep the world at 100%. Lite RTGI uses a 256 MiB position pool and skips extra vertex copies for moving geometry. Use Full RT if you see lighting changes. FSR 2× adds generated frames.</p>
         <div class="zarl-spec"><span>Adaptive streaming</span><span>16 MiB texture blocks</span><span>6 recording workers</span></div>
       </section>
-      ${reportPanel}
       <section class="zarl-card"><h2>Game files and drivers</h2><div class="zarl-actions"><button class="btn" data-tab="Saves">Save backup & restore</button><button class="btn" data-tab="System">Get runtimes</button><button class="btn" id="zarl-drs">Verify NVIDIA profile</button></div>
         <p id="zarl-drs-result" aria-live="polite"></p>
 
       </section>
-      <section class="zarl-card"><div class="zarl-card-head"><h2>Smart Cache Inspector</h2><button class="btn" id="zarl-scan">Inspect caches</button></div>
-        <p>Exact file sizes from your configured cache folder. Shader translations and pipeline blobs are protected.</p>
+      <section class="zarl-card"><div class="zarl-card-head"><h2>Shader storage</h2><button class="btn" id="zarl-scan">Inspect caches</button></div>
+        <p>Current folder · <code class="cache-location">${esc(state.config.paths.cacheDir)}</code></p>
         <div id="zarl-cache-results" aria-live="polite">Select Inspect caches to scan.</div>
         <button class="btn" id="zarl-clean" disabled>Remove temporary writes older than 7 days</button>
       </section>
@@ -67,7 +66,7 @@ export const utilitiesPage: Page = {
       </section>
     </div>`,
   mounted: () => {
-    mountReports()
+    void mountRecommendation()
     const output = document.getElementById('zarl-cache-results')!
     const scan = async (cleanup = false) => {
       output.textContent = cleanup ? 'Cleaning abandoned temporary writes…' : 'Inspecting…'

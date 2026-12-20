@@ -102,10 +102,11 @@ fn action(config: &Config, root: &Path, kind: Kind, translate: bool) -> Command 
 }
 
 #[test]
-fn play_reuses_configured_cache_with_selective_startup() {
+fn play_reuses_explicit_local_cache_with_selective_startup() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
-    let config = fixture(root);
+    let mut config = fixture(root);
+    config.launch.lazy_pipelines = true;
     let dir = config.paths.cache_dir.join("pipelines/blobs/bc");
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("a".repeat(30)), format!("VICBLOB1{}", "x".repeat(64))).unwrap();

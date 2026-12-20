@@ -11,6 +11,7 @@ export default {
   "Use cache": "使用缓存",
   "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "将复用兼容的缓存项，缺失的着色器和管线将按需编译。",
   "Graphite": "石墨",
+  "Benchmark": "基准测试",
   "Graphite and mint": "石墨与薄荷绿",
   "Lite RTGI": "Lite RTGI",
   "Full RT": "Full RT",

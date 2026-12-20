@@ -10,6 +10,7 @@ export default {
   "Use cache": "Użyj pamięci podręcznej",
   "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "Zgodne wpisy zostaną użyte ponownie. Brakujące shadery i potoki zostaną skompilowane w razie potrzeby.",
   "Graphite": "Grafit",
+  "Benchmark": "Test wydajności",
   "Graphite and mint": "Grafit i mięta",
   "Lite RTGI": "Lite RTGI",
   "Full RT": "Full RT",

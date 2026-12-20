@@ -10,6 +10,7 @@ export default {
   "Use cache": "استخدام الذاكرة المؤقتة",
   "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "ستُستخدم الملفات المتوافقة مجددًا. تُترجم المظللات ومسارات المعالجة المفقودة عند الحاجة.",
   "Graphite": "غرافيت",
+  "Benchmark": "اختبار الأداء",
   "Graphite and mint": "غرافيت ونعناعي",
   "Lite RTGI": "Lite RTGI",
   "Full RT": "Full RT",

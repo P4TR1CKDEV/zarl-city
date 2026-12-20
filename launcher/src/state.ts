@@ -45,6 +45,10 @@ class LauncherState {
   runtimeLoading = false
   runtimeProgress: RuntimeProgress | undefined
   updateInfo: UpdateInfo | undefined
+  previewUpdates = (() => {
+    try { return localStorage.getItem('zarl.updateChannel') === 'preview' }
+    catch { return false }
+  })()
   updateChecking = false
   updateInstalling = false
   updateRevision = 0

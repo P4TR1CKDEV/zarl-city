@@ -10,6 +10,7 @@ export default {
   "Use cache": "Usar caché",
   "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "Se reutilizarán las entradas compatibles. Los sombreadores y las canalizaciones que falten se compilarán cuando se necesiten.",
   "Graphite": "Grafito",
+  "Benchmark": "Prueba de rendimiento",
   "Graphite and mint": "Grafito y menta",
   "Lite RTGI": "Lite RTGI",
   "Full RT": "Full RT",

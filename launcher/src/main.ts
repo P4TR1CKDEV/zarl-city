@@ -100,6 +100,7 @@ import './shell.css'
 import './zarl.css'
 import './city.css'
 import './preview.css'
+import './workspace.css'
 
 function wireEvents(): void {
   app.addEventListener('click', async event => {

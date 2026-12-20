@@ -10,6 +10,7 @@ export default {
   "Use cache": "Önbelleği kullan",
   "Compatible entries will be reused. Missing shaders and pipelines compile as needed.": "Uyumlu kayıtlar yeniden kullanılacak. Eksik gölgelendiriciler ve işlem hatları gerektiğinde derlenecek.",
   "Graphite": "Grafit",
+  "Benchmark": "Performans testi",
   "Graphite and mint": "Grafit ve nane",
   "Lite RTGI": "Lite RTGI",
   "Full RT": "Full RT",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0-2 - Windows preview
+
+- Switch between Stable and Preview in Updates. Check the selected feed immediately, then review the exact version before installing.
+- Build shaders in an isolated ZARL cache. The launcher leaves previous caches intact and stops searching old installations.
+- Navigate with top tabs. Play now has a shader workspace and Benchmark has its own page.
+
 ## 0.8.0-1 - Windows preview
 
 - Try the redesigned launcher, hardware-aware profile, F9 overlay and F10 Bench tab.

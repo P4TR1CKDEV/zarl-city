@@ -10,6 +10,15 @@ fn stable(tag: &str) -> Option<SemVer> {
     (tag == format!("v{}.{}.{}", version.major, version.minor, version.patch)).then_some(version)
 }
 
+// ZARL Windows previews use vMAJOR.MINOR.PATCH-N with a positive build number.
+// Never accept path components, aliases, metadata or tags mislabelled on GitHub.
+fn preview_version(tag: &str) -> Option<SemVer> {
+    let (core, suffix) = tag.split_once('-')?;
+    stable(core)?;
+    let n = suffix.parse::<u64>().ok()?;
+    (n > 0 && n.to_string() == suffix).then(|| parse_semver(tag))?
+}
+
 fn rollback_version(tag: &str) -> Result<SemVer> {
     let version = stable(tag).context("Choose a stable release tag such as v0.6.2")?;
     ensure!(
@@ -56,10 +65,15 @@ fn fetch<T: DeserializeOwned>(source: Source, suffix: &str) -> Result<T> {
 }
 
 fn info(source: Source, release: GitHubRelease, requested: Option<&str>) -> Result<UpdateInfo> {
+    channel_info(source, release, requested, false)
+}
+
+fn channel_info(source: Source, release: GitHubRelease, requested: Option<&str>, preview: bool) -> Result<UpdateInfo> {
     let tag = release.tag_name.as_str();
     ensure!(
-        !release.draft && !release.prerelease && stable(tag).is_some(),
-        "Expected a stable release"
+        !release.draft && release.prerelease == preview &&
+        if preview { preview_version(tag).is_some() } else { stable(tag).is_some() },
+        "Release does not match the selected channel"
     );
     if let Some(expected) = requested {
         ensure!(
@@ -122,6 +136,19 @@ pub(super) fn release(source: Source, tag: Option<&str>) -> Result<UpdateInfo> {
         None => "/latest".to_owned(),
     };
     info(source, fetch(source, &suffix)?, tag)
+}
+
+fn select_preview(source: Source, releases: Vec<GitHubRelease>) -> Result<UpdateInfo> {
+    releases.into_iter().filter_map(|release| {
+        let version = preview_version(&release.tag_name)?;
+        let info = channel_info(source, release, None, true).ok()?;
+        Some((version, info))
+    }).max_by(|a,b| a.0.cmp(&b.0)).map(|(_,info)| info)
+      .context("No complete Windows preview found on GitHub")
+}
+
+pub(super) fn preview(source: Source) -> Result<UpdateInfo> {
+    select_preview(source, fetch(source, "?per_page=100")?)
 }
 
 pub(super) fn rollback(tag: &str) -> Result<UpdateInfo> {
@@ -187,7 +214,16 @@ pub(super) fn launcher_backup(bytes: &[u8]) -> bool {
 }
 
 pub(super) fn verify_pair(tag: &str, core: &[u8], launcher: &[u8]) -> Result<()> {
-    let version = stable(tag).context("Invalid release tag")?;
+    let version = stable(tag).or_else(|| preview_version(tag)).context("Invalid release tag")?;
+    if !version.pre.is_empty() {
+        let key: Vec<u8> = format!("ProductVersion\0").encode_utf16().flat_map(u16::to_le_bytes).collect();
+        let value: Vec<u8> = format!("{}\0", &tag[1..]).encode_utf16().flat_map(u16::to_le_bytes).collect();
+        ensure!(launcher.windows(key.len()).enumerate().any(|(i, bytes)| {
+            if bytes != key { return false; }
+            let pos = (i + key.len() + 3) & !3;
+            launcher.get(pos..).is_some_and(|s| s.starts_with(&value))
+        }), "Downloaded preview launcher does not report version {tag}");
+    }
     ensure!(
         build_stamp(core)? == build_stamp(launcher)?,
         "Launcher and runner builds do not match"
@@ -231,6 +267,23 @@ mod tests {
                 })
                 .into(),
         }
+    }
+
+    #[test]
+    fn preview_requires_matched_metadata_and_sorts_build_numbers() {
+        let src = Source::GitHub;
+        let candidate = |tag| { let mut r=fixture(src,tag); r.prerelease=true; r };
+        let mut draft=candidate("v0.9.0-1"); draft.draft=true;
+        let mut incomplete=candidate("v0.8.0-12"); incomplete.assets.clear();
+        let mut wrong=candidate("v0.8.0-11"); wrong.html_url.push_str("/bad");
+        let best=select_preview(src,vec![draft,incomplete,wrong,fixture(src,"v1.0.0"),
+            candidate("v0.8.0-10"),candidate("v0.8.0-2")]).unwrap();
+        assert_eq!(best.latest_version,"0.8.0-10");
+        for tag in ["v1.0.0", "v1.0.0-01", "v1.0.0-0", "v1.0.0-1/..", "v1.0.0-1+x"] {
+            assert!(select_preview(src,vec![candidate(tag)]).is_err());
+        }
+        assert!(info(src,candidate("v1.0.0-1"),None).is_err());
+        assert!(select_preview(src,vec![fixture(src,"v1.0.0-1")]).is_err());
     }
 
     #[test]
@@ -321,6 +374,19 @@ mod tests {
             let result = info(Source::GitHub, release, None).unwrap();
             assert_eq!(result.release_name, "v0.5.0");
             assert_eq!(result.notes, "");
+        }
+    }
+
+    #[test]
+    #[ignore = "Read the actual GitHub stable and preview feeds"]
+    fn live_channel_selection() {
+        let stable = check(false).unwrap();
+        let preview = check(true).unwrap();
+        println!("Stable {} | Preview {}",stable.latest_version,preview.latest_version);
+        assert!(preview_version(&format!("v{}",preview.latest_version)).is_some());
+        assert!(!stable.latest_version.contains('-'));
+        if let Ok(expected) = std::env::var("ZARL_EXPECT_PREVIEW") {
+            assert_eq!(preview.latest_version, expected);
         }
     }
 

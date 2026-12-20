@@ -7,7 +7,7 @@ import { launcherScript, statements } from './launcher-source.mjs'
 
 // Run the actual event handlers without booting Tauri, making network calls,
 // opening native dialogs, or starting a process. Replace only their host APIs.
-const names = ['drawUpdateUi', 'showCheckResult', 'releaseSummary', 'showUpdate', 'dismissUpdate', 'guardRepeat', 'updateBusy', 'showPreviousVersions', 'installUpdate', 'isBusyProcess', 'checkForUpdates', 'updateLocksClose',
+const names = ['changeChannel','drawUpdateUi', 'showCheckResult', 'releaseSummary', 'showUpdate', 'dismissUpdate', 'guardRepeat', 'updateBusy', 'showPreviousVersions', 'installUpdate', 'isBusyProcess', 'checkForUpdates', 'updateLocksClose',
   'setUpdateEditingLocked', 'pickPath', 'changePath', 'savePath', 'flushPendingWrites', 'saveConfig', 'reportSaveFailure']
 const handlers = statements.filter(node => ts.isFunctionDeclaration(node) && names.includes(node.name?.text))
 assert.equal(handlers.length, names.length)
@@ -334,4 +334,31 @@ test('Later survives reload only for that release and manual checks always give 
   s.requests.at(-1).reject('offline')
   await offline
   assert.equal(result.textContent, 'offline')
+})
+
+test('changing channels clears stale offers, saves selection and pins the reviewed release', async () => {
+  const s = fixture()
+  s.boot.platform = {}
+  const saved = new Map()
+  s.localStorage = { setItem:(k,v)=>saved.set(k,v),getItem:k=>saved.get(k) }
+  s.updateInfo = { latestVersion:'0.7.8' }
+  const check = s.changeChannel(true)
+  assert.equal(saved.get('zarl.updateChannel'),'preview')
+  assert.equal(s.updateInfo,undefined)
+  assert.equal(s.requests[0].args.preview,true)
+  await s.changeChannel(false)
+  assert.equal(s.requests.length,1)
+  s.requests[0].resolve({ latestVersion:'0.8.0-3', updateAvailable:true })
+  await check
+  const install = s.installUpdate()
+  await tick()
+  assert.equal(s.requests[1].args.preview,true)
+  assert.equal(s.requests[1].args.expected,'0.8.0-3')
+  s.requests[1].reject('cancel test')
+  await install
+  const back = s.changeChannel(false)
+  assert.equal(s.requests[2].args.preview,false)
+  assert.equal(saved.get('zarl.updateChannel'),'stable')
+  s.requests[2].resolve({ latestVersion:'0.7.8',updateAvailable:false })
+  await back
 })

@@ -311,7 +311,7 @@ test('the Play page keeps preparation results and cancellation available while t
   const state = {
     tx: esc, icons: {}, renderFactsBarInner: () => '', renderFirstRunSetup: () => 'SETUP',
     showFirstRun: () => !state.ready || state.firstRunPending,
-    reportPanel: 'REPORT', renderQuickGraphicsInner: () => 'QUICK',
+    renderQuickGraphicsInner: () => 'QUICK',
   }
   const bar = statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'actionbar')
   runInNewContext(launcherScript(render.getText() + '\n' + bar.getText()), state)
@@ -322,7 +322,7 @@ test('the Play page keeps preparation results and cancellation available while t
     state.ready = pathsReady('play', paths)
     const html = state.renderPlay()
     assert.equal(html.includes('SETUP'), !state.ready)
-    assert.equal(html.includes('REPORT'), state.ready)
+    assert.equal(html.includes('id="build-local"'), state.ready)
     assert.equal(html.includes('QUICK'), state.ready)
     const footer = state.actionbar()
     assert.equal(footer.split('data-action="topbar-launch"').length, 2)
